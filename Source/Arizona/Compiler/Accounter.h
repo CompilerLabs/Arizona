@@ -3675,7 +3675,7 @@ void COMPILER__account__functions__function_sequential_information__one_scope(CO
     // otherwise, a master scope requires a manual condition
     } else {
         // setup name
-        COMPILER__namespace temp_search_name = COMPILER__open__namespace_from_single_lexling(COMPILER__create__lexling(COMPILER__lt__name, BASIC__Open__BufferFromString((u8*)(COMPILER__define__master_namespace ".always"), BASIC__BT__False, BASIC__BT__False), COMPILER__create_null__character_location()), error);
+        COMPILER__namespace temp_search_name = COMPILER__open__namespace_from_single_lexling(COMPILER__create__lexling(COMPILER__lt__name, BASIC__Open__BufferFromString((BASIC__U8*)(COMPILER__define__master_namespace ".always"), BASIC__BT__False, BASIC__BT__False), COMPILER__create_null__character_location()), error);
         if (COMPILER__check__error_occured(error)) {
             return;
         }
@@ -4027,7 +4027,7 @@ void COMPILER__account__functions__predefined_variables(COMPILER__accountling_st
         COMPILER__next__blueprintling(&current_blueprintling);
 
         // read predefined variable name
-        variable.name = COMPILER__create__lexling(COMPILER__lt__name, BASIC__Open__BufferFromString((u8*)COMPILER__global__predefined_variable_names[(COMPILER__index)COMPILER__read_and_next__blueprintling(&current_blueprintling)], BASIC__BT__False, BASIC__BT__False), COMPILER__create_null__character_location());
+        variable.name = COMPILER__create__lexling(COMPILER__lt__name, BASIC__Open__BufferFromString((BASIC__U8*)COMPILER__global__predefined_variable_names[(COMPILER__index)COMPILER__read_and_next__blueprintling(&current_blueprintling)], BASIC__BT__False, BASIC__BT__False), COMPILER__create_null__character_location());
 
         // read type
         variable.type = (COMPILER__variable_type_index)COMPILER__read_and_next__blueprintling(&current_blueprintling);

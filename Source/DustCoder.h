@@ -98,7 +98,7 @@ void DUST__write_next__instruction_ID(DUST__workspace* workspace, DUST__instruct
 
     // advance
     (*workspace).current_program_offset += sizeof(DUST__instruction_ID);
-    (*workspace).write_to = (BASIC__Address)((u64)(*workspace).write_to + sizeof(DUST__instruction_ID));
+    (*workspace).write_to = (BASIC__Address)((BASIC__U64)(*workspace).write_to + sizeof(DUST__instruction_ID));
 
     return;
 }
@@ -112,7 +112,7 @@ void DUST__write_next__flag_ID(DUST__workspace* workspace, DUST__flag_ID flag_ID
 
     // advance
     (*workspace).current_program_offset += sizeof(DUST__flag_ID);
-    (*workspace).write_to = (BASIC__Address)((u64)(*workspace).write_to + sizeof(DUST__flag_ID));
+    (*workspace).write_to = (BASIC__Address)((BASIC__U64)(*workspace).write_to + sizeof(DUST__flag_ID));
 
     return;
 }
@@ -126,7 +126,7 @@ void DUST__write_next__operation_ID(DUST__workspace* workspace, DUST__operation_
 
     // advance
     (*workspace).current_program_offset += sizeof(DUST__operation_ID);
-    (*workspace).write_to = (BASIC__Address)((u64)(*workspace).write_to + sizeof(DUST__operation_ID));
+    (*workspace).write_to = (BASIC__Address)((BASIC__U64)(*workspace).write_to + sizeof(DUST__operation_ID));
 
     return;
 }
@@ -140,7 +140,7 @@ void DUST__write_next__cell_ID(DUST__workspace* workspace, DUST__cell_ID cell_ID
 
     // advance
     (*workspace).current_program_offset += sizeof(DUST__cell_ID);
-    (*workspace).write_to = (BASIC__Address)((u64)(*workspace).write_to + sizeof(DUST__cell_ID));
+    (*workspace).write_to = (BASIC__Address)((BASIC__U64)(*workspace).write_to + sizeof(DUST__cell_ID));
 
     return;
 }
@@ -154,7 +154,7 @@ void DUST__write_next__cell(DUST__workspace* workspace, DUST__cell cell_value) {
 
     // advance
     (*workspace).current_program_offset += sizeof(DUST__cell);
-    (*workspace).write_to = (BASIC__Address)((u64)(*workspace).write_to + sizeof(DUST__cell));
+    (*workspace).write_to = (BASIC__Address)((BASIC__U64)(*workspace).write_to + sizeof(DUST__cell));
 
     return;
 }
@@ -435,7 +435,7 @@ void DUST__code__debug__search_for_allocation(DUST__workspace* workspace, DUST__
 
 /* Stack ABI Defines */
 // types
-typedef u64 DUST__preserve;
+typedef BASIC__U64 DUST__preserve;
 typedef DUST__preserve DUST__preserve__start;
 typedef DUST__preserve DUST__preserve__end;
 
@@ -585,7 +585,7 @@ typedef enum DUST__sft {
 } DUST__sft;
 
 // stack size
-typedef u64 DUST__stack_size;
+typedef BASIC__U64 DUST__stack_size;
 
 /* Context IO */
 // pass input

@@ -1198,12 +1198,12 @@ COMPILER__error COMPILER__create_null__error() {
 
 // open a specific error
 COMPILER__error COMPILER__open__error(const char* message, COMPILER__character_location location) {
-    return COMPILER__create__error(BASIC__BT__True, BASIC__Open__BufferFromString((u8*)message, BASIC__BT__True, BASIC__BT__False), location, BASIC__BT__False);
+    return COMPILER__create__error(BASIC__BT__True, BASIC__Open__BufferFromString((BASIC__U8*)message, BASIC__BT__True, BASIC__BT__False), location, BASIC__BT__False);
 }
 
 // open a generic memory allocation error
 COMPILER__error COMPILER__open__internal_memory_error() {
-    return COMPILER__create__error(BASIC__BT__True, BASIC__Open__BufferFromString((u8*)"Internal memory error.", BASIC__BT__True, BASIC__BT__False), COMPILER__create_null__character_location(), BASIC__BT__True);
+    return COMPILER__create__error(BASIC__BT__True, BASIC__Open__BufferFromString((BASIC__U8*)"Internal memory error.", BASIC__BT__True, BASIC__BT__False), COMPILER__create_null__character_location(), BASIC__BT__True);
 }
 
 // create an error report in json
@@ -1216,21 +1216,21 @@ BASIC__Buffer COMPILER__serialize__error_json(COMPILER__error error, BASIC__BT* 
     json = BASIC__Open__List(sizeof(BASIC__Character) * 2048, error_occured);
 
     // generate json
-    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((u8*)"\"error\": {\n\t\"message\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
+    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((BASIC__U8*)"\"error\": {\n\t\"message\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
     BASIC__List__Append__BufferData(&json, error.message, error_occured);
-    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((u8*)"\",\n\t\"file_index\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
+    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((BASIC__U8*)"\",\n\t\"file_index\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
     temp_buffer = COMPILER__translate__integer_value_to_string(error.location.file_index);
     BASIC__List__Append__BufferData(&json, temp_buffer, error_occured);
     BASIC__Close__Buffer(temp_buffer);
-    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((u8*)"\",\n\t\"line_number\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
+    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((BASIC__U8*)"\",\n\t\"line_number\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
     temp_buffer = COMPILER__translate__integer_value_to_string(error.location.line_number);
     BASIC__List__Append__BufferData(&json, temp_buffer, error_occured);
     BASIC__Close__Buffer(temp_buffer);
-    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((u8*)"\",\n\t\"character_index\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
+    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((BASIC__U8*)"\",\n\t\"character_index\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
     temp_buffer = COMPILER__translate__integer_value_to_string(error.location.character_index);
     BASIC__List__Append__BufferData(&json, temp_buffer, error_occured);
     BASIC__Close__Buffer(temp_buffer);
-    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((u8*)"\"\n}\n", BASIC__BT__False, BASIC__BT__False), error_occured);
+    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((BASIC__U8*)"\"\n}\n", BASIC__BT__False, BASIC__BT__False), error_occured);
 
     // create buffer from list
     output = BASIC__List__OpenBufferFromList(&json, error_occured);
@@ -1311,12 +1311,12 @@ BASIC__CountedList COMPILER__open__counted_list_with_error(BASIC__ListIncrease i
 // translate string to boolean
 BASIC__BT COMPILER__translate__string_to_boolean(BASIC__Buffer string, DUST__cell_integer_value* value) {
     // check possible values
-    if (BASIC__Calculate__BufferContentsEqual(string, BASIC__Open__BufferFromString((u8*)COMPILER__define__master_namespace ".boolean.false", BASIC__BT__False, BASIC__BT__False)) == BASIC__BT__True) {
+    if (BASIC__Calculate__BufferContentsEqual(string, BASIC__Open__BufferFromString((BASIC__U8*)COMPILER__define__master_namespace ".boolean.false", BASIC__BT__False, BASIC__BT__False)) == BASIC__BT__True) {
         *value = (DUST__cell_integer_value)(BASIC__BT__False);
 
         return BASIC__BT__True;
     }
-    if (BASIC__Calculate__BufferContentsEqual(string, BASIC__Open__BufferFromString((u8*)COMPILER__define__master_namespace ".boolean.true", BASIC__BT__False, BASIC__BT__False)) == BASIC__BT__True) {
+    if (BASIC__Calculate__BufferContentsEqual(string, BASIC__Open__BufferFromString((BASIC__U8*)COMPILER__define__master_namespace ".boolean.true", BASIC__BT__False, BASIC__BT__False)) == BASIC__BT__True) {
         *value = (DUST__cell_integer_value)(BASIC__BT__True);
 
         return BASIC__BT__True;
@@ -1327,7 +1327,7 @@ BASIC__BT COMPILER__translate__string_to_boolean(BASIC__Buffer string, DUST__cel
 
 // translate string to binary
 BASIC__BT COMPILER__translate__string_to_binary(BASIC__Buffer string, DUST__cell_integer_value* value) {
-    BASIC__Buffer prefix = BASIC__Open__BufferFromString((u8*)COMPILER__define__master_namespace ".binary.", BASIC__BT__False, BASIC__BT__False);
+    BASIC__Buffer prefix = BASIC__Open__BufferFromString((BASIC__U8*)COMPILER__define__master_namespace ".binary.", BASIC__BT__False, BASIC__BT__False);
     BASIC__Buffer current;
     BASIC__U64 character_count_limit = sizeof(BASIC__U64) * BASIC__Define__BitsInByte;
     BASIC__U64 character_count = 0;
@@ -1389,7 +1389,7 @@ BASIC__BT COMPILER__translate__string_to_binary(BASIC__Buffer string, DUST__cell
 
 // translate string to integer
 BASIC__BT COMPILER__translate__string_to_integer(BASIC__Buffer string, DUST__cell_integer_value* value) {
-    BASIC__Buffer prefix = BASIC__Open__BufferFromString((u8*)COMPILER__define__master_namespace ".integer.", BASIC__BT__False, BASIC__BT__False);
+    BASIC__Buffer prefix = BASIC__Open__BufferFromString((BASIC__U8*)COMPILER__define__master_namespace ".integer.", BASIC__BT__False, BASIC__BT__False);
     BASIC__Buffer suffix;
     BASIC__U64 digit = 0;
 
@@ -1472,7 +1472,7 @@ DUST__cell_integer_value COMPILER__translate__character_to_hexadecimal(BASIC__Ch
 
 // translate string to hexedecimal
 BASIC__BT COMPILER__translate__string_to_hexadecimal(BASIC__Buffer string, DUST__cell_integer_value* value) {
-    BASIC__Buffer prefix = BASIC__Open__BufferFromString((u8*)COMPILER__define__master_namespace ".hexadecimal.", BASIC__BT__False, BASIC__BT__False);
+    BASIC__Buffer prefix = BASIC__Open__BufferFromString((BASIC__U8*)COMPILER__define__master_namespace ".hexadecimal.", BASIC__BT__False, BASIC__BT__False);
     BASIC__Buffer suffix;
     BASIC__Buffer current;
     BASIC__BT invalid_character;
@@ -1540,7 +1540,7 @@ BASIC__BT COMPILER__translate__string_to_hexadecimal(BASIC__Buffer string, DUST_
 }
 
 BASIC__Buffer COMPILER__convert__general_argument_type_to_string_buffer(COMPILER__pat argument_type) {
-    return BASIC__Open__BufferFromString((u8*)(COMPILER__global__general_argument_type_names[argument_type]), BASIC__BT__False, BASIC__BT__False);
+    return BASIC__Open__BufferFromString((BASIC__U8*)(COMPILER__global__general_argument_type_names[argument_type]), BASIC__BT__False, BASIC__BT__False);
 }
 
 #endif

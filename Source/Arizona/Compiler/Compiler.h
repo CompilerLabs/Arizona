@@ -50,7 +50,7 @@ void COMPILER__close__compilation_unit(COMPILER__compilation_unit unit, COMPILER
 // append a string
 void COMPILER__generate__debug_information__string(BASIC__List* json, char* string_data, COMPILER__error* error) {
     // append string
-    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)string_data, BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((BASIC__U8*)string_data, BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
 
     return;
 }
@@ -120,7 +120,7 @@ void COMPILER__generate__debug_information__json_variable_header(BASIC__List* js
 // generate an integer value with a variable header
 void COMPILER__generate__debug_information__integer_variable(BASIC__List* json, const char* variable_name, BASIC__U64 value, COMPILER__error* error) {
     // append header
-    COMPILER__generate__debug_information__json_variable_header(json, BASIC__Open__BufferFromString((u8*)variable_name, BASIC__BT__False, BASIC__BT__False), error);
+    COMPILER__generate__debug_information__json_variable_header(json, BASIC__Open__BufferFromString((BASIC__U8*)variable_name, BASIC__BT__False, BASIC__BT__False), error);
     if (COMPILER__check__error_occured(error)) {
         return;
     }
@@ -141,13 +141,13 @@ void COMPILER__generate__debug_information__lexling(BASIC__List* json, COMPILER_
 
     // print lexling
     // print opener
-    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)"{ ", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((BASIC__U8*)"{ ", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     if (COMPILER__check__error_occured(error)) {
         return;
     }
 
     // setup separator
-    BASIC__Buffer separator = BASIC__Open__BufferFromString((u8*)", ", BASIC__BT__False, BASIC__BT__False);
+    BASIC__Buffer separator = BASIC__Open__BufferFromString((BASIC__U8*)", ", BASIC__BT__False, BASIC__BT__False);
 
     // print values & separators
     COMPILER__generate__debug_information__integer_variable(json, "type", (BASIC__U64)lexling.type, error);
@@ -164,9 +164,9 @@ void COMPILER__generate__debug_information__lexling(BASIC__List* json, COMPILER_
 
     // print close
     if (is_last == BASIC__BT__False) {
-        BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)" },\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
+        BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((BASIC__U8*)" },\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     } else {
-        BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)" }\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
+        BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((BASIC__U8*)" }\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     }
 
     return;
@@ -181,13 +181,13 @@ void COMPILER__generate__debug_information__lexlings(BASIC__List* json, COMPILER
     }
 
     // print lexlings name
-    COMPILER__generate__debug_information__buffer_as_string(json, BASIC__Open__BufferFromString((u8*)"lexlings", BASIC__BT__False, BASIC__BT__False), error);
+    COMPILER__generate__debug_information__buffer_as_string(json, BASIC__Open__BufferFromString((BASIC__U8*)"lexlings", BASIC__BT__False, BASIC__BT__False), error);
     if (COMPILER__check__error_occured(error)) {
         return;
     }
 
     // print value setting
-    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)": [\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((BASIC__U8*)": [\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     if (COMPILER__check__error_occured(error)) {
         return;
     }
@@ -209,7 +209,7 @@ void COMPILER__generate__debug_information__lexlings(BASIC__List* json, COMPILER
     }
 
     // print end
-    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)"]\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((BASIC__U8*)"]\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     if (COMPILER__check__error_occured(error)) {
         return;
     }
@@ -227,7 +227,7 @@ BASIC__Buffer COMPILER__generate__debug_information(COMPILER__compilation_unit u
     }
 
     // setup master opening bracket
-    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)"{\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((BASIC__U8*)"{\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     if (COMPILER__check__error_occured(error)) {
         goto bufferify;
     }
@@ -236,7 +236,7 @@ BASIC__Buffer COMPILER__generate__debug_information(COMPILER__compilation_unit u
     COMPILER__generate__debug_information__lexlings(json, unit.lexlings, tabs + 1, error);
 
     // setup master closing bracket
-    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)"}\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((BASIC__U8*)"}\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     if (COMPILER__check__error_occured(error)) {
         goto bufferify;
     }
@@ -380,7 +380,7 @@ void COMPILER__compile__files(BASIC__Buffer user_codes, BASIC__BT include_standa
             }
 
             // setup dummy string
-            *debug_information = BASIC__Open__BufferFromString((u8*)"\"message\": \"Debug information failed to serialize. Oops...\"", BASIC__BT__True, BASIC__BT__False);
+            *debug_information = BASIC__Open__BufferFromString((BASIC__U8*)"\"message\": \"Debug information failed to serialize. Oops...\"", BASIC__BT__True, BASIC__BT__False);
         }
     // otherwise, generate blank debug info
     } else {

@@ -6,8 +6,8 @@
 
 // print context
 void MAIN__print__context(DUST__context* context) {
-    u64 cell_index;
-    u64 row_items;
+    BASIC__U64 cell_index;
+    BASIC__U64 row_items;
 
     // setup variables
     cell_index = 0;
@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
     // check if there are enough arguments
     if (argc > 1) {
         // check for debug mode
-        if (BASIC__Calculate__BufferContentsEqual(BASIC__Open__BufferFromString((u8*)"--debug", BASIC__BT__False, BASIC__BT__False), BASIC__Open__BufferFromString((u8*)argv[current_argument], BASIC__BT__False, BASIC__BT__False))) {
+        if (BASIC__Calculate__BufferContentsEqual(BASIC__Open__BufferFromString((BASIC__U8*)"--debug", BASIC__BT__False, BASIC__BT__False), BASIC__Open__BufferFromString((BASIC__U8*)argv[current_argument], BASIC__BT__False, BASIC__BT__False))) {
             // enable debug mode
             debug_mode = BASIC__BT__True;
 
@@ -78,12 +78,12 @@ int main(int argc, char** argv) {
         // load files
         while (current_argument < (BASIC__U64)argc) {
             // get file
-            BASIC__Buffer file = BASIC__Move__FileToBuffer(BASIC__Open__BufferFromString((u8*)argv[current_argument], BASIC__BT__False, BASIC__BT__True));
+            BASIC__Buffer file = BASIC__Move__FileToBuffer(BASIC__Open__BufferFromString((BASIC__U8*)argv[current_argument], BASIC__BT__False, BASIC__BT__True));
 
             // check for blank file
             if (BASIC__Check__EmptyBuffer(file)) {
                 // file could no be opened
-                printf("Error, file \"%s\" could not be opened.\n", (char*)BASIC__Open__BufferFromString((u8*)argv[current_argument], BASIC__BT__False, BASIC__BT__True).start);
+                printf("Error, file \"%s\" could not be opened.\n", (char*)BASIC__Open__BufferFromString((BASIC__U8*)argv[current_argument], BASIC__BT__False, BASIC__BT__True).start);
 
                 goto clean_up;
             }

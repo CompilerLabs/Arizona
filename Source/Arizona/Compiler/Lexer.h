@@ -364,7 +364,7 @@ void COMPILER__compile__lex_one_buffer(COMPILER__lexlings* lexlings, BASIC__Buff
     }
 
     // append eof lexling
-    COMPILER__append__lexling(&(*lexlings).data.list, COMPILER__create__lexling(COMPILER__lt__end_of_file, BASIC__Open__BufferFromString((u8*)"[EOF]", BASIC__BT__False, BASIC__BT__False), COMPILER__create__character_location(file_index, current_line_number, COMPILER__calculate__character_index(user_code, current))), error);
+    COMPILER__append__lexling(&(*lexlings).data.list, COMPILER__create__lexling(COMPILER__lt__end_of_file, BASIC__Open__BufferFromString((BASIC__U8*)"[EOF]", BASIC__BT__False, BASIC__BT__False), COMPILER__create__character_location(file_index, current_line_number, COMPILER__calculate__character_index(user_code, current))), error);
 
     // quit
     quit:
@@ -435,7 +435,7 @@ COMPILER__lexlings COMPILER__compile__lex(BASIC__Buffer included_files, BASIC__B
     quit:
 
     // append eofs lexling
-    COMPILER__append__lexling(&output.data.list, COMPILER__create__lexling(COMPILER__lt__end_of_files, BASIC__Open__BufferFromString((u8*)"[EOFS]", BASIC__BT__False, BASIC__BT__False), COMPILER__create__character_location(file_index, -1, -1)), error);
+    COMPILER__append__lexling(&output.data.list, COMPILER__create__lexling(COMPILER__lt__end_of_files, BASIC__Open__BufferFromString((BASIC__U8*)"[EOFS]", BASIC__BT__False, BASIC__BT__False), COMPILER__create__character_location(file_index, -1, -1)), error);
 
     return output;
 }

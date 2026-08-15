@@ -18,16 +18,6 @@ typedef int16_t BASIC__S16;
 typedef int32_t BASIC__S32;
 typedef int64_t BASIC__S64;
 
-// aliases
-typedef BASIC__U8 u8;
-typedef BASIC__U16 u16;
-typedef BASIC__U32 u32;
-typedef BASIC__U64 u64;
-typedef BASIC__S8 s8;
-typedef BASIC__S16 s16;
-typedef BASIC__S32 s32;
-typedef BASIC__S64 s64;
-
 // pointers
 typedef void* BASIC__Address;
 #define BASIC__Define__NullAddress 0
@@ -108,7 +98,7 @@ BASIC__Buffer BASIC__CreateNull__Buffer() {
 
 // calculate buffer length
 BASIC__Length BASIC__Calculate__BufferLength(BASIC__Buffer buffer) {
-    return (BASIC__Length)((u8*)buffer.end - (u8*)buffer.start) + 1;
+    return (BASIC__Length)((BASIC__U8*)buffer.end - (BASIC__U8*)buffer.start) + 1;
 }
 
 // check to see if the pointers in the buffers are equal
@@ -225,7 +215,7 @@ void BASIC__Copy__Buffer__Backwards(BASIC__Buffer source, BASIC__Buffer destinat
 }
 
 // create or open a buffer from a string literal (can either duplicate buffer or simply reference original) (can opt out of null termination)
-BASIC__Buffer BASIC__Open__BufferFromString(u8* string, BASIC__BT duplicate, BASIC__BT null_terminate) {
+BASIC__Buffer BASIC__Open__BufferFromString(BASIC__U8* string, BASIC__BT duplicate, BASIC__BT null_terminate) {
     BASIC__Buffer output;
     BASIC__Length length;
 
@@ -848,7 +838,7 @@ BASIC__Buffer BASIC__Cast__IntegerToUnsignedTextValue(BASIC__U64 value, BASIC__U
 
 // cast integer to unsigned base 10 integer
 BASIC__Buffer BASIC__Cast__IntegerToUnsignedBase10(BASIC__U64 value) {
-    return BASIC__Cast__IntegerToUnsignedTextValue(value, 10, BASIC__Open__BufferFromString((u8*)"0123456789", BASIC__BT__False, BASIC__BT__False), BASIC__BT__True);
+    return BASIC__Cast__IntegerToUnsignedTextValue(value, 10, BASIC__Open__BufferFromString((BASIC__U8*)"0123456789", BASIC__BT__False, BASIC__BT__False), BASIC__BT__True);
 }
 
 #endif

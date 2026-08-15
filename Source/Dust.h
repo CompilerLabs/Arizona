@@ -250,7 +250,7 @@ BASIC__U64 DUST__read_next__buffer_item(DUST__cell* address, BASIC__ByteCount by
     output = BASIC__Read__Buffer(*address, byte_count);
 
     // advance pointer
-    *address = (BASIC__Address)(*((u8**)address) + byte_count);
+    *address = (BASIC__Address)(*((BASIC__U8**)address) + byte_count);
 
     // return data
     return output;
@@ -1240,7 +1240,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         // if context buffer is valid
         if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, BASIC__Create__Buffer((DUST__context*)(*context).cells[run__context_buffer_start], (DUST__context*)(*context).cells[run__context_buffer_end]))) {
             // run context
-            DUST__run__context(allocations, (DUST__context*)(*context).cells[run__context_buffer_start], (u64)(*context).cells[run__instruction_count]);
+            DUST__run__context(allocations, (DUST__context*)(*context).cells[run__context_buffer_start], (BASIC__U64)(*context).cells[run__instruction_count]);
         // error
         } else {
             // set error
@@ -1268,7 +1268,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         debug__putchar__printing_cell_ID = DUST__read_next__cell_ID(execution_read_address);
 
         // print
-        putchar((u8)(u64)((*context).cells[debug__putchar__printing_cell_ID]));
+        putchar((BASIC__U8)(BASIC__U64)((*context).cells[debug__putchar__printing_cell_ID]));
 
         // flush stream for full update
         fflush(stdout);
@@ -1304,7 +1304,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
             // copy data into buffer
             for (BASIC__U64 i = 0; i < debug__fgets__buffer_length; i++) {
                 // write character
-                BASIC__Write__Buffer((u8)debug__fgets__temporary_string[i], sizeof(BASIC__U8), (BASIC__U8*)debug__fgets__buffer.start + (i * sizeof(BASIC__U8)));
+                BASIC__Write__Buffer((BASIC__U8)debug__fgets__temporary_string[i], sizeof(BASIC__U8), (BASIC__U8*)debug__fgets__buffer.start + (i * sizeof(BASIC__U8)));
             }
 
             // remember allocation
@@ -1334,7 +1334,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         debug__mark_data_section__section_length = DUST__read_next__cell(execution_read_address);
 
         // skip over data section
-        (*context).cells[DUST__rt__program_current_address] = (BASIC__Address)((u64)(*context).cells[DUST__rt__program_current_address] + (u64)debug__mark_data_section__section_length);
+        (*context).cells[DUST__rt__program_current_address] = (BASIC__Address)((BASIC__U64)(*context).cells[DUST__rt__program_current_address] + (BASIC__U64)debug__mark_data_section__section_length);
 
         break;
     // mark section of code
