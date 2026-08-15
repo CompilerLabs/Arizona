@@ -13,7 +13,7 @@ void MAIN__print__context(DUST__context* context) {
     cell_index = 0;
 
     // print program size
-    printf("Program Size: [ %lu ]\n", ((ARIZONA__u64)(*context).cells[DUST__rt__program_end_address] - (ARIZONA__u64)(*context).cells[DUST__rt__program_start_address]));
+    printf("Program Size: [ %lu ]\n", ((BASIC__U64)(*context).cells[DUST__rt__program_end_address] - (BASIC__U64)(*context).cells[DUST__rt__program_start_address]));
 
     // print cells section header
     printf("Cells:\n");
@@ -24,12 +24,12 @@ void MAIN__print__context(DUST__context* context) {
         row_items = 0;
 
         // print padding
-        printf("\t%lu: [", (ARIZONA__u64)cell_index);
+        printf("\t%lu: [", (BASIC__U64)cell_index);
 
         // print columns
         while (cell_index < DUST__rt__TOTAL_COUNT && row_items < 8) {
             // print cell value
-            printf(" %lu", (ARIZONA__u64)(*context).cells[cell_index]);
+            printf(" %lu", (BASIC__U64)(*context).cells[cell_index]);
 
             // next
             cell_index++;
@@ -48,16 +48,16 @@ void MAIN__print__context(DUST__context* context) {
 
 // entry point
 int main(int argc, char** argv) {
-    ARIZONA__list files;
-    ARIZONA__bt debug_mode = ARIZONA__bt__false;
-    ARIZONA__u64 current_argument = 1;
+    BASIC__List files;
+    BASIC__BT debug_mode = BASIC__BT__False;
+    BASIC__U64 current_argument = 1;
     COMPILER__error error;
 
     // init error
     error = COMPILER__create_null__error();
 
     // open files list
-    files = COMPILER__open__list_with_error(sizeof(ARIZONA__buffer) * 32, &error);
+    files = COMPILER__open__list_with_error(sizeof(BASIC__Buffer) * 32, &error);
     if (COMPILER__check__error_occured(&error)) {
         printf("Error, could not open files list.\n");
 
@@ -67,30 +67,30 @@ int main(int argc, char** argv) {
     // check if there are enough arguments
     if (argc > 1) {
         // check for debug mode
-        if (ARIZONA__calculate__buffer_contents_equal(ARIZONA__open__buffer_from_string((u8*)"--debug", ARIZONA__bt__false, ARIZONA__bt__false), ARIZONA__open__buffer_from_string((u8*)argv[current_argument], ARIZONA__bt__false, ARIZONA__bt__false))) {
+        if (BASIC__Calculate__BufferContentsEqual(BASIC__Open__BufferFromString((u8*)"--debug", BASIC__BT__False, BASIC__BT__False), BASIC__Open__BufferFromString((u8*)argv[current_argument], BASIC__BT__False, BASIC__BT__False))) {
             // enable debug mode
-            debug_mode = ARIZONA__bt__true;
+            debug_mode = BASIC__BT__True;
 
             // skip to next input
             current_argument++;
         }
 
         // load files
-        while (current_argument < (ARIZONA__u64)argc) {
+        while (current_argument < (BASIC__U64)argc) {
             // get file
-            ARIZONA__buffer file = ARIZONA__move__file_to_buffer(ARIZONA__open__buffer_from_string((u8*)argv[current_argument], ARIZONA__bt__false, ARIZONA__bt__true));
+            BASIC__Buffer file = BASIC__Move__FileToBuffer(BASIC__Open__BufferFromString((u8*)argv[current_argument], BASIC__BT__False, BASIC__BT__True));
 
             // check for blank file
-            if (ARIZONA__check__empty_buffer(file)) {
+            if (BASIC__Check__EmptyBuffer(file)) {
                 // file could no be opened
-                printf("Error, file \"%s\" could not be opened.\n", (char*)ARIZONA__open__buffer_from_string((u8*)argv[current_argument], ARIZONA__bt__false, ARIZONA__bt__true).start);
+                printf("Error, file \"%s\" could not be opened.\n", (char*)BASIC__Open__BufferFromString((u8*)argv[current_argument], BASIC__BT__False, BASIC__BT__True).start);
 
                 goto clean_up;
             }
 
             // add file
             COMPILER__append__buffer_with_error(&files, file, &error);
-            if (COMPILER__check__error_occured(&error) == ARIZONA__bt__true) {
+            if (COMPILER__check__error_occured(&error) == BASIC__BT__True) {
                 printf("Error, could not add buffer to inputs list.");
 
                 goto clean_up;
@@ -101,21 +101,21 @@ int main(int argc, char** argv) {
         }
 
         // if files were passed
-        if (ARIZONA__check__current_within_range(ARIZONA__calculate__current_from_list_filled_index(&files)) == ARIZONA__bt__true) {
+        if (BASIC__Check__CurrentWithinRange(BASIC__Calculate__CurrentFromListFilledIndex(&files)) == BASIC__BT__True) {
             // setup output
-            ARIZONA__buffer program = ARIZONA__create_null__buffer();
-            ARIZONA__buffer debug_information = ARIZONA__create_null__buffer();
+            BASIC__Buffer program = BASIC__CreateNull__Buffer();
+            BASIC__Buffer debug_information = BASIC__CreateNull__Buffer();
 
             // run compiler
-            COMPILER__compile__files(ARIZONA__calculate__list_current_buffer(&files), ARIZONA__bt__true, ARIZONA__bt__true, debug_mode, ARIZONA__bt__true, &program, &debug_information, &error);
+            COMPILER__compile__files(BASIC__Calculate__ListCurrentBuffer(&files), BASIC__BT__True, BASIC__BT__True, debug_mode, BASIC__BT__True, &program, &debug_information, &error);
 
             // if error
             if (COMPILER__check__error_occured(&error)) {
                 // setup json error
-                ARIZONA__bt json_error_occured = ARIZONA__bt__false;
+                BASIC__BT json_error_occured = BASIC__BT__False;
 
                 // get message
-                ARIZONA__buffer error_json = COMPILER__serialize__error_json(error, &json_error_occured);
+                BASIC__Buffer error_json = COMPILER__serialize__error_json(error, &json_error_occured);
                 if (json_error_occured) {
                     printf("Failed to serialize json error, oops.\n");
 
@@ -124,13 +124,13 @@ int main(int argc, char** argv) {
 
                 // print error
                 fflush(stdout);
-                ARIZONA__print__buffer(error_json);
+                BASIC__Print__Buffer(error_json);
 
                 // deallocate error message
-                ARIZONA__close__buffer(error_json);
+                BASIC__Close__Buffer(error_json);
             // no error occured, run code
             } else {
-                ARIZONA__bt memory_error_occured = ARIZONA__bt__false;
+                BASIC__BT memory_error_occured = BASIC__BT__False;
 
                 // setup allocations
                 DUST__allocations allocations = DUST__open__allocations(&memory_error_occured);
@@ -155,7 +155,7 @@ int main(int argc, char** argv) {
                 }
 
                 // setup context
-                ARIZONA__buffer context_buffer = ARIZONA__open__buffer(sizeof(DUST__context));
+                BASIC__Buffer context_buffer = BASIC__Open__Buffer(sizeof(DUST__context));
                 *(DUST__context*)context_buffer.start = DUST__setup__context(program);
                 DUST__remember__allocation(&allocations, context_buffer, &memory_error_occured);
                 if (memory_error_occured) {
@@ -165,9 +165,9 @@ int main(int argc, char** argv) {
                 }
 
                 // print debug
-                if (debug_mode == ARIZONA__bt__true) {
+                if (debug_mode == BASIC__BT__True) {
                     // print error json
-                    ARIZONA__print__buffer(debug_information);
+                    BASIC__Print__Buffer(debug_information);
                 
                     // print header
                     printf("Running program...\n------------------\n");
@@ -177,16 +177,16 @@ int main(int argc, char** argv) {
                 DUST__run__context(&allocations, (DUST__context*)context_buffer.start, DUST__define__run_forever);
 
                 // print debug
-                if (debug_mode == ARIZONA__bt__true) {
+                if (debug_mode == BASIC__BT__True) {
                     printf("\n");
                 }
 
                 // close program
-                ARIZONA__close__buffer(program);
+                BASIC__Close__Buffer(program);
 
                 // close context
                 close_context:
-                ARIZONA__close__buffer(context_buffer);
+                BASIC__Close__Buffer(context_buffer);
 
                 // close allocations
                 close_allocations:
@@ -195,7 +195,7 @@ int main(int argc, char** argv) {
 
             // close debug information
             close_debug_information:
-            ARIZONA__close__buffer(debug_information);
+            BASIC__Close__Buffer(debug_information);
         // if no files
         } else {
             printf("Error, no file paths were passed.\n");
@@ -203,15 +203,15 @@ int main(int argc, char** argv) {
 
         // clean up
         clean_up:
-        if (error.occured == ARIZONA__bt__true) {
+        if (error.occured == BASIC__BT__True) {
             COMPILER__close__error(error);
         }
-        ARIZONA__current current_file = ARIZONA__calculate__current_from_list_filled_index(&files);
-        while (ARIZONA__check__current_within_range(current_file)) {
-            ARIZONA__close__buffer(*(ARIZONA__buffer*)current_file.start);
-            current_file.start += sizeof(ARIZONA__buffer);
+        BASIC__Current current_file = BASIC__Calculate__CurrentFromListFilledIndex(&files);
+        while (BASIC__Check__CurrentWithinRange(current_file)) {
+            BASIC__Close__Buffer(*(BASIC__Buffer*)current_file.start);
+            current_file.start += sizeof(BASIC__Buffer);
         }
-        ARIZONA__close__list(files);
+        BASIC__Close__List(files);
     // not enough args
     } else {
         printf("Error, no arguments were passed.\n");

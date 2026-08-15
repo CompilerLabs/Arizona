@@ -8,11 +8,11 @@
 /* Parser */
 // namespace struct
 typedef struct COMPILER__namespace {
-    ARIZONA__counted_list lexlings; // COMPILER__lexling
+    BASIC__CountedList lexlings; // COMPILER__lexling
 } COMPILER__namespace;
 
 // create name
-COMPILER__namespace COMPILER__create__namespace(ARIZONA__counted_list lexlings) {
+COMPILER__namespace COMPILER__create__namespace(BASIC__CountedList lexlings) {
     COMPILER__namespace output;
 
     output.lexlings = lexlings;
@@ -22,7 +22,7 @@ COMPILER__namespace COMPILER__create__namespace(ARIZONA__counted_list lexlings) 
 
 // create null namespace
 COMPILER__namespace COMPILER__create_null__namespace() {
-    return COMPILER__create__namespace(ARIZONA__create_null__counted_list());
+    return COMPILER__create__namespace(BASIC__CreateNull__CountedList());
 }
 
 // open namespace from string
@@ -46,22 +46,22 @@ COMPILER__namespace COMPILER__open__namespace_from_single_lexling(COMPILER__lexl
 }
 
 // check if namespaces are the same
-ARIZONA__bt COMPILER__check__identical_namespaces(COMPILER__namespace a, COMPILER__namespace b) {
-    ARIZONA__current current_namespace_a = ARIZONA__calculate__current_from_list_filled_index(&a.lexlings.list);
-    ARIZONA__current current_namespace_b = ARIZONA__calculate__current_from_list_filled_index(&b.lexlings.list);
+BASIC__BT COMPILER__check__identical_namespaces(COMPILER__namespace a, COMPILER__namespace b) {
+    BASIC__Current current_namespace_a = BASIC__Calculate__CurrentFromListFilledIndex(&a.lexlings.list);
+    BASIC__Current current_namespace_b = BASIC__Calculate__CurrentFromListFilledIndex(&b.lexlings.list);
 
     // check each count
     if (a.lexlings.count != b.lexlings.count) {
         // not equivalent
-        return ARIZONA__bt__false;
+        return BASIC__BT__False;
     }
 
     // check for discrepencies
-    while (ARIZONA__check__current_within_range(current_namespace_a) && ARIZONA__check__current_within_range(current_namespace_b)) {
+    while (BASIC__Check__CurrentWithinRange(current_namespace_a) && BASIC__Check__CurrentWithinRange(current_namespace_b)) {
         // check name equivalency
-        if (ARIZONA__calculate__buffer_contents_equal((*(COMPILER__lexling*)current_namespace_a.start).value, (*(COMPILER__lexling*)current_namespace_b.start).value) == ARIZONA__bt__false) {
+        if (BASIC__Calculate__BufferContentsEqual((*(COMPILER__lexling*)current_namespace_a.start).value, (*(COMPILER__lexling*)current_namespace_b.start).value) == BASIC__BT__False) {
             // not equivalent
-            return ARIZONA__bt__false;
+            return BASIC__BT__False;
         }
 
         // next name
@@ -70,11 +70,11 @@ ARIZONA__bt COMPILER__check__identical_namespaces(COMPILER__namespace a, COMPILE
     }
 
     // no discrepencies, equivalent
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check if namespace is null
-ARIZONA__bt COMPILER__check__empty_namespace(COMPILER__namespace name) {
+BASIC__BT COMPILER__check__empty_namespace(COMPILER__namespace name) {
     return name.lexlings.count == 0;
 }
 
@@ -84,14 +84,14 @@ COMPILER__character_location COMPILER__get__namespace_lexling_location(COMPILER_
 }
 
 // check single lexling name for equivalence
-ARIZONA__bt COMPILER__check__namespace_against_c_string(const char* string, COMPILER__namespace checking) {
+BASIC__BT COMPILER__check__namespace_against_c_string(const char* string, COMPILER__namespace checking) {
     COMPILER__namespace temp_name;
     COMPILER__lexling temp_lexling;
 
     // setup temps
     temp_lexling = COMPILER__open__lexling_from_string(string, COMPILER__lt__name, COMPILER__create_null__character_location());
     temp_name.lexlings.count = 1;
-    temp_name.lexlings.list = ARIZONA__create__list(ARIZONA__create__buffer((ARIZONA__address)&temp_lexling, (ARIZONA__address)(&temp_lexling) + sizeof(temp_lexling) - 1), sizeof(temp_lexling) - 1, sizeof(temp_lexling));
+    temp_name.lexlings.list = BASIC__Create__List(BASIC__Create__Buffer((BASIC__Address)&temp_lexling, (BASIC__Address)(&temp_lexling) + sizeof(temp_lexling) - 1), sizeof(temp_lexling) - 1, sizeof(temp_lexling));
 
     // return comparison
     return COMPILER__check__identical_namespaces(temp_name, checking);
@@ -123,7 +123,7 @@ COMPILER__parsling_argument COMPILER__create__parsling_argument(COMPILER__pat ca
 }
 
 // get a parsling argument from a counted list by index
-COMPILER__parsling_argument COMPILER__get__parsling_argument_by_index(ARIZONA__counted_list arguments, COMPILER__argument_index index) {
+COMPILER__parsling_argument COMPILER__get__parsling_argument_by_index(BASIC__CountedList arguments, COMPILER__argument_index index) {
     // return find
     return ((COMPILER__parsling_argument*)arguments.list.buffer.start)[index];
 }
@@ -135,11 +135,11 @@ COMPILER__parsling_argument COMPILER__create_null__parsling_argument() {
 
 // one scope
 typedef struct COMPILER__parsling_scope {
-    ARIZONA__counted_list statements; // COMPILER__parsling_statement
+    BASIC__CountedList statements; // COMPILER__parsling_statement
 } COMPILER__parsling_scope;
 
 // create custom scope
-COMPILER__parsling_scope COMPILER__create__parsling_scope(ARIZONA__counted_list statements) {
+COMPILER__parsling_scope COMPILER__create__parsling_scope(BASIC__CountedList statements) {
     COMPILER__parsling_scope output;
 
     // setup output
@@ -151,7 +151,7 @@ COMPILER__parsling_scope COMPILER__create__parsling_scope(ARIZONA__counted_list 
 // create null scope
 COMPILER__parsling_scope COMPILER__create_null__parsling_scope() {
     // return empty
-    return COMPILER__create__parsling_scope(ARIZONA__create_null__counted_list());
+    return COMPILER__create__parsling_scope(BASIC__CreateNull__CountedList());
 }
 
 // one statement
@@ -163,8 +163,8 @@ typedef struct COMPILER__parsling_statement {
     COMPILER__parsling_argument name; // offset name, subscope name & function call name
 
     // function call data
-    ARIZONA__counted_list inputs; // COMPILER__parsling_argument
-    ARIZONA__counted_list outputs; // COMPILER__parsling_argument
+    BASIC__CountedList inputs; // COMPILER__parsling_argument
+    BASIC__CountedList outputs; // COMPILER__parsling_argument
 
     // subscope data
     COMPILER__parsling_argument subscope_flag_name;
@@ -172,7 +172,7 @@ typedef struct COMPILER__parsling_statement {
 } COMPILER__parsling_statement;
 
 // create a custom statement
-COMPILER__parsling_statement COMPILER__create__parsling_statement(COMPILER__stt type, COMPILER__parsling_argument name, ARIZONA__counted_list inputs, ARIZONA__counted_list outputs, COMPILER__parsling_argument subscope_flag_name, COMPILER__parsling_scope subscope) {
+COMPILER__parsling_statement COMPILER__create__parsling_statement(COMPILER__stt type, COMPILER__parsling_argument name, BASIC__CountedList inputs, BASIC__CountedList outputs, COMPILER__parsling_argument subscope_flag_name, COMPILER__parsling_scope subscope) {
     COMPILER__parsling_statement output;
 
     // setup output
@@ -189,17 +189,17 @@ COMPILER__parsling_statement COMPILER__create__parsling_statement(COMPILER__stt 
 // create a null statement
 COMPILER__parsling_statement COMPILER__create_null__parsling_statement() {
     // return empty
-    return COMPILER__create__parsling_statement(COMPILER__stt__invalid, COMPILER__create_null__parsling_argument(), ARIZONA__create_null__counted_list(), ARIZONA__create_null__counted_list(), COMPILER__create_null__parsling_argument(), COMPILER__create_null__parsling_scope());
+    return COMPILER__create__parsling_statement(COMPILER__stt__invalid, COMPILER__create_null__parsling_argument(), BASIC__CreateNull__CountedList(), BASIC__CreateNull__CountedList(), COMPILER__create_null__parsling_argument(), COMPILER__create_null__parsling_scope());
 }
 
 // one structure
 typedef struct COMPILER__parsling_structure {
-    ARIZONA__counted_list type_names; // COMPILER__parsling_argument
-    ARIZONA__counted_list arguments; // COMPILER__parsling_argument
+    BASIC__CountedList type_names; // COMPILER__parsling_argument
+    BASIC__CountedList arguments; // COMPILER__parsling_argument
 } COMPILER__parsling_structure;
 
 // create a custom structure
-COMPILER__parsling_structure COMPILER__create__parsling_structure(ARIZONA__counted_list type_names, ARIZONA__counted_list arguments) {
+COMPILER__parsling_structure COMPILER__create__parsling_structure(BASIC__CountedList type_names, BASIC__CountedList arguments) {
     COMPILER__parsling_structure output;
 
     // setup output
@@ -212,7 +212,7 @@ COMPILER__parsling_structure COMPILER__create__parsling_structure(ARIZONA__count
 // create a null structure
 COMPILER__parsling_structure COMPILER__create_null__parsling_structure() {
     // return empty
-    return COMPILER__create__parsling_structure(ARIZONA__create_null__counted_list(), ARIZONA__create_null__counted_list());
+    return COMPILER__create__parsling_structure(BASIC__CreateNull__CountedList(), BASIC__CreateNull__CountedList());
 }
 
 // one function
@@ -240,12 +240,12 @@ COMPILER__parsling_function COMPILER__create_null__parsling_function() {
 
 // one program
 typedef struct COMPILER__parsling_program {
-    ARIZONA__counted_list functions; // COMPILER__parsling_function
-    ARIZONA__counted_list structures; // COMPILER__parsling_structure
+    BASIC__CountedList functions; // COMPILER__parsling_function
+    BASIC__CountedList structures; // COMPILER__parsling_structure
 } COMPILER__parsling_program;
 
 // create a custom program
-COMPILER__parsling_program COMPILER__create__parsling_program(ARIZONA__counted_list functions, ARIZONA__counted_list structures) {
+COMPILER__parsling_program COMPILER__create__parsling_program(BASIC__CountedList functions, BASIC__CountedList structures) {
     COMPILER__parsling_program output;
 
     // setup output
@@ -258,16 +258,16 @@ COMPILER__parsling_program COMPILER__create__parsling_program(ARIZONA__counted_l
 // create a null program
 COMPILER__parsling_program COMPILER__create_null__parsling_program() {
     // return empty
-    return COMPILER__create__parsling_program(ARIZONA__create_null__counted_list(), ARIZONA__create_null__counted_list());
+    return COMPILER__create__parsling_program(BASIC__CreateNull__CountedList(), BASIC__CreateNull__CountedList());
 }
 
 // append namespace
-void COMPILER__append__namespace(ARIZONA__list* list, COMPILER__namespace data, COMPILER__error* error) {
+void COMPILER__append__namespace(BASIC__List* list, COMPILER__namespace data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__namespace), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__namespace), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__namespace*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__namespace*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__namespace);
@@ -276,12 +276,12 @@ void COMPILER__append__namespace(ARIZONA__list* list, COMPILER__namespace data, 
 }
 
 // append parsling argument
-void COMPILER__append__parsling_argument(ARIZONA__list* list, COMPILER__parsling_argument data, COMPILER__error* error) {
+void COMPILER__append__parsling_argument(BASIC__List* list, COMPILER__parsling_argument data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__parsling_argument), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__parsling_argument), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__parsling_argument*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__parsling_argument*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__parsling_argument);
@@ -290,12 +290,12 @@ void COMPILER__append__parsling_argument(ARIZONA__list* list, COMPILER__parsling
 }
 
 // append parsling statement
-void COMPILER__append__parsling_statement(ARIZONA__list* list, COMPILER__parsling_statement data, COMPILER__error* error) {
+void COMPILER__append__parsling_statement(BASIC__List* list, COMPILER__parsling_statement data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__parsling_statement), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__parsling_statement), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__parsling_statement*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__parsling_statement*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__parsling_statement);
@@ -304,12 +304,12 @@ void COMPILER__append__parsling_statement(ARIZONA__list* list, COMPILER__parslin
 }
 
 // append parsling structure
-void COMPILER__append__parsling_structure(ARIZONA__list* list, COMPILER__parsling_structure data, COMPILER__error* error) {
+void COMPILER__append__parsling_structure(BASIC__List* list, COMPILER__parsling_structure data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__parsling_structure), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__parsling_structure), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__parsling_structure*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__parsling_structure*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__parsling_structure);
@@ -318,12 +318,12 @@ void COMPILER__append__parsling_structure(ARIZONA__list* list, COMPILER__parslin
 }
 
 // append parsling function
-void COMPILER__append__parsling_function(ARIZONA__list* list, COMPILER__parsling_function data, COMPILER__error* error) {
+void COMPILER__append__parsling_function(BASIC__List* list, COMPILER__parsling_function data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__parsling_function), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__parsling_function), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__parsling_function*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__parsling_function*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__parsling_function);
@@ -332,12 +332,12 @@ void COMPILER__append__parsling_function(ARIZONA__list* list, COMPILER__parsling
 }
 
 // append parsling program
-void COMPILER__append__parsling_program(ARIZONA__list* list, COMPILER__parsling_program data, COMPILER__error* error) {
+void COMPILER__append__parsling_program(BASIC__List* list, COMPILER__parsling_program data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__parsling_program), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__parsling_program), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__parsling_program*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__parsling_program*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__parsling_program);
@@ -348,7 +348,7 @@ void COMPILER__append__parsling_program(ARIZONA__list* list, COMPILER__parsling_
 // close namespace
 void COMPILER__close__parsling_namespace(COMPILER__namespace name) {
     // close list
-    ARIZONA__close__counted_list(name.lexlings);
+    BASIC__Close__CountedList(name.lexlings);
 
     return;
 }
@@ -357,10 +357,10 @@ void COMPILER__close__parsling_namespace(COMPILER__namespace name) {
 void COMPILER__close__parsling_argument(COMPILER__parsling_argument argument) {
     // close namespaces
     COMPILER__close__parsling_namespace(argument.name);
-    if (ARIZONA__check__empty_list(argument.type.lexlings.list) == ARIZONA__bt__false) {
+    if (BASIC__Check__EmptyList(argument.type.lexlings.list) == BASIC__BT__False) {
         COMPILER__close__parsling_namespace(argument.type);
     }
-    if (ARIZONA__check__empty_list(argument.tag.lexlings.list) == ARIZONA__bt__false) {
+    if (BASIC__Check__EmptyList(argument.tag.lexlings.list) == BASIC__BT__False) {
         COMPILER__close__parsling_namespace(argument.tag);
     }
 
@@ -368,11 +368,11 @@ void COMPILER__close__parsling_argument(COMPILER__parsling_argument argument) {
 }
 
 // close arguments
-void COMPILER__close__parsling_arguments(ARIZONA__counted_list* arguments) {
-    ARIZONA__current current = ARIZONA__calculate__current_from_list_filled_index(&(*arguments).list);
+void COMPILER__close__parsling_arguments(BASIC__CountedList* arguments) {
+    BASIC__Current current = BASIC__Calculate__CurrentFromListFilledIndex(&(*arguments).list);
 
     // close arguments
-    while (ARIZONA__check__current_within_range(current)) {
+    while (BASIC__Check__CurrentWithinRange(current)) {
         // close argument
         COMPILER__close__parsling_argument(*(COMPILER__parsling_argument*)current.start);
 
@@ -381,18 +381,18 @@ void COMPILER__close__parsling_arguments(ARIZONA__counted_list* arguments) {
     }
 
     // close arguments buffer
-    ARIZONA__close__counted_list(*arguments);
+    BASIC__Close__CountedList(*arguments);
 
     return;
 }
 
 // forward declaration
-void COMPILER__close__parsling_statements(ARIZONA__counted_list*);
+void COMPILER__close__parsling_statements(BASIC__CountedList*);
 
 // close scope
 void COMPILER__close__parsling_scope(COMPILER__parsling_scope scope) {
     // close statements
-    if (ARIZONA__check__empty_list(scope.statements.list) == ARIZONA__bt__false) {
+    if (BASIC__Check__EmptyList(scope.statements.list) == BASIC__BT__False) {
         // close statements
         COMPILER__close__parsling_statements(&scope.statements);
     }
@@ -406,10 +406,10 @@ void COMPILER__close__parsling_statement(COMPILER__parsling_statement statement)
     COMPILER__close__parsling_argument(statement.name);
 
     // close io
-    if (ARIZONA__check__empty_list(statement.inputs.list) == ARIZONA__bt__false) {
+    if (BASIC__Check__EmptyList(statement.inputs.list) == BASIC__BT__False) {
         COMPILER__close__parsling_arguments(&statement.inputs);
     }
-    if (ARIZONA__check__empty_list(statement.outputs.list) == ARIZONA__bt__false) {
+    if (BASIC__Check__EmptyList(statement.outputs.list) == BASIC__BT__False) {
         COMPILER__close__parsling_arguments(&statement.outputs);
     }
 
@@ -421,11 +421,11 @@ void COMPILER__close__parsling_statement(COMPILER__parsling_statement statement)
 }
 
 // close statements
-void COMPILER__close__parsling_statements(ARIZONA__counted_list* list) {
-    ARIZONA__current current_statement = ARIZONA__calculate__current_from_list_filled_index(&(*list).list);
+void COMPILER__close__parsling_statements(BASIC__CountedList* list) {
+    BASIC__Current current_statement = BASIC__Calculate__CurrentFromListFilledIndex(&(*list).list);
 
     // clean up each statement
-    while (ARIZONA__check__current_within_range(current_statement)) {
+    while (BASIC__Check__CurrentWithinRange(current_statement)) {
         // clean up statement
         COMPILER__close__parsling_statement(*(COMPILER__parsling_statement*)current_statement.start);
 
@@ -434,7 +434,7 @@ void COMPILER__close__parsling_statements(ARIZONA__counted_list* list) {
     }
 
     // clean up statements buffer
-    ARIZONA__close__counted_list(*list);
+    BASIC__Close__CountedList(*list);
 
     return;
 }
@@ -461,10 +461,10 @@ void COMPILER__close__parsling_function(COMPILER__parsling_function function) {
 
 // close parsling program
 void COMPILER__close__parsling_program(COMPILER__parsling_program program) {
-    ARIZONA__current current = ARIZONA__calculate__current_from_list_filled_index(&program.functions.list);
+    BASIC__Current current = BASIC__Calculate__CurrentFromListFilledIndex(&program.functions.list);
 
     // free each function
-    while (ARIZONA__check__current_within_range(current)) {
+    while (BASIC__Check__CurrentWithinRange(current)) {
         // free function
         COMPILER__close__parsling_function(*(COMPILER__parsling_function*)current.start);
 
@@ -473,10 +473,10 @@ void COMPILER__close__parsling_program(COMPILER__parsling_program program) {
     }
     
     // next current
-    current = ARIZONA__calculate__current_from_list_filled_index(&program.structures.list);
+    current = BASIC__Calculate__CurrentFromListFilledIndex(&program.structures.list);
 
     // free each structure
-    while (ARIZONA__check__current_within_range(current)) {
+    while (BASIC__Check__CurrentWithinRange(current)) {
         // free structure
         COMPILER__close__parsling_structure(*(COMPILER__parsling_structure*)current.start);
 
@@ -485,14 +485,14 @@ void COMPILER__close__parsling_program(COMPILER__parsling_program program) {
     }
 
     // free the lists
-    ARIZONA__close__counted_list(program.functions);
-    ARIZONA__close__counted_list(program.structures);
+    BASIC__Close__CountedList(program.functions);
+    BASIC__Close__CountedList(program.structures);
 
     return;
 }
 
 // advance the current buffer by N number of lexlings
-void COMPILER__advance__lexling_current(ARIZONA__current* current, COMPILER__lexling_index lexling_count) {
+void COMPILER__advance__lexling_current(BASIC__Current* current, COMPILER__lexling_index lexling_count) {
     // advance the pointer
     (*current).start += sizeof(COMPILER__lexling) * lexling_count;
 
@@ -500,14 +500,14 @@ void COMPILER__advance__lexling_current(ARIZONA__current* current, COMPILER__lex
 }
 
 // revert lexling current by N number of lexlings
-void COMPILER__revert__lexling_current(ARIZONA__current* current, COMPILER__lexling_index lexling_count) {
+void COMPILER__revert__lexling_current(BASIC__Current* current, COMPILER__lexling_index lexling_count) {
     (*current).start -= sizeof(COMPILER__lexling) * lexling_count;
 
     return;
 }
 
 // parse a namepspace with only one name
-COMPILER__namespace COMPILER__parse__namespace__one_name_only(ARIZONA__current* current, COMPILER__error* error) {
+COMPILER__namespace COMPILER__parse__namespace__one_name_only(BASIC__Current* current, COMPILER__error* error) {
     COMPILER__namespace output;
 
     // open lexling list
@@ -517,7 +517,7 @@ COMPILER__namespace COMPILER__parse__namespace__one_name_only(ARIZONA__current* 
     }
 
     // check for name
-    if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__name) {
+    if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__name) {
         // append lexling
         COMPILER__append__lexling(&output.lexlings.list, COMPILER__read__lexling_from_current(*current), error);
         if (COMPILER__check__error_occured(error)) {
@@ -539,7 +539,7 @@ COMPILER__namespace COMPILER__parse__namespace__one_name_only(ARIZONA__current* 
 }
 
 // parse namespace
-COMPILER__namespace COMPILER__parse__namespace(ARIZONA__current* current, COMPILER__error* error) {
+COMPILER__namespace COMPILER__parse__namespace(BASIC__Current* current, COMPILER__error* error) {
     COMPILER__namespace output;
 
     // open lexling list
@@ -549,7 +549,7 @@ COMPILER__namespace COMPILER__parse__namespace(ARIZONA__current* current, COMPIL
     }
 
     // check for initial name
-    if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__name) {
+    if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__name) {
         // append lexling
         COMPILER__append__lexling(&output.lexlings.list, COMPILER__read__lexling_from_current(*current), error);
         if (COMPILER__check__error_occured(error)) {
@@ -563,12 +563,12 @@ COMPILER__namespace COMPILER__parse__namespace(ARIZONA__current* current, COMPIL
         COMPILER__advance__lexling_current(current, 1);
 
         // get other lexlings
-        while (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__colon) {
+        while (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__colon) {
             // skip past colon
             COMPILER__advance__lexling_current(current, 1);
 
             // get name
-            if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__name) {
+            if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__name) {
                 // append name
                 COMPILER__append__lexling(&output.lexlings.list, COMPILER__read__lexling_from_current(*current), error);
                 if (COMPILER__check__error_occured(error)) {
@@ -589,7 +589,7 @@ COMPILER__namespace COMPILER__parse__namespace(ARIZONA__current* current, COMPIL
             }
         }
     // if it is a string
-    } else if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__string_literal) {
+    } else if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__string_literal) {
         // append string
         COMPILER__append__lexling(&output.lexlings.list, COMPILER__read__lexling_from_current(*current), error);
         if (COMPILER__check__error_occured(error)) {
@@ -608,7 +608,7 @@ COMPILER__namespace COMPILER__parse__namespace(ARIZONA__current* current, COMPIL
 }
 
 // parse one argument
-COMPILER__parsling_argument COMPILER__parse__statement_argument(ARIZONA__current* current, COMPILER__palt argument_location, COMPILER__error* error) {
+COMPILER__parsling_argument COMPILER__parse__statement_argument(BASIC__Current* current, COMPILER__palt argument_location, COMPILER__error* error) {
     COMPILER__parsling_argument output = COMPILER__create_null__parsling_argument();
 
     // check type
@@ -701,8 +701,8 @@ COMPILER__parsling_argument COMPILER__parse__statement_argument(ARIZONA__current
 }
 
 // parse statement arguments (includes structure declarations, function calls and function declarations)
-ARIZONA__counted_list COMPILER__parse__statement_arguments(ARIZONA__current* current, COMPILER__palt argument_location, COMPILER__error* error) {
-    ARIZONA__counted_list output;
+BASIC__CountedList COMPILER__parse__statement_arguments(BASIC__Current* current, COMPILER__palt argument_location, COMPILER__error* error) {
+    BASIC__CountedList output;
 
     // open names list
     output = COMPILER__open__counted_list_with_error(sizeof(COMPILER__parsling_argument) * 8, error);
@@ -711,7 +711,7 @@ ARIZONA__counted_list COMPILER__parse__statement_arguments(ARIZONA__current* cur
     }
     
     // check for opening parenthesis
-    if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__left_parenthesis) {
+    if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__left_parenthesis) {
         // next lexling
         COMPILER__advance__lexling_current(current, 1);
     // not found, error
@@ -723,7 +723,7 @@ ARIZONA__counted_list COMPILER__parse__statement_arguments(ARIZONA__current* cur
     }
 
     // get arguments
-    while (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type != COMPILER__lt__right_parenthesis) {
+    while (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type != COMPILER__lt__right_parenthesis) {
         // if should check for comma
         if (output.count > 0) {
             // if lexling is comma
@@ -752,7 +752,7 @@ ARIZONA__counted_list COMPILER__parse__statement_arguments(ARIZONA__current* cur
     }
 
     // check for closing parenthesis
-    if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__right_parenthesis) {
+    if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__right_parenthesis) {
         // next lexling
         COMPILER__advance__lexling_current(current, 1);
     // not found, error
@@ -767,20 +767,20 @@ ARIZONA__counted_list COMPILER__parse__statement_arguments(ARIZONA__current* cur
 }
 
 // predefine
-COMPILER__parsling_scope COMPILER__parse__scope(ARIZONA__current* current, COMPILER__error* error);
+COMPILER__parsling_scope COMPILER__parse__scope(BASIC__Current* current, COMPILER__error* error);
 
 // parse one statement
-COMPILER__parsling_statement COMPILER__parse__statement(ARIZONA__current* current, COMPILER__palt argument_location, COMPILER__error* error) {
+COMPILER__parsling_statement COMPILER__parse__statement(BASIC__Current* current, COMPILER__palt argument_location, COMPILER__error* error) {
     COMPILER__parsling_statement output = COMPILER__create_null__parsling_statement();
-    ARIZONA__bt is_scoped_offset = ARIZONA__bt__false;
+    BASIC__BT is_scoped_offset = BASIC__BT__False;
 
     // check for offset
-    if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__at) {
+    if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__at) {
         // advance current past @ symbol
         COMPILER__advance__lexling_current(current, 1);
 
         // check for offset name
-        if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__name) {
+        if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__name) {
             // set name
             output.name = COMPILER__create__parsling_argument(COMPILER__pat__offset, COMPILER__parse__namespace(current, error), COMPILER__create_null__namespace(), COMPILER__create_null__namespace());
             if (COMPILER__check__error_occured(error)) {
@@ -797,7 +797,7 @@ COMPILER__parsling_statement COMPILER__parse__statement(ARIZONA__current* curren
         // look ahead for a scope setter
         {
             // setup temps
-            ARIZONA__current look_ahead_current = *current;
+            BASIC__Current look_ahead_current = *current;
             COMPILER__error look_ahead_error = COMPILER__create_null__error();
 
             // parse ahead one namespace
@@ -813,14 +813,14 @@ COMPILER__parsling_statement COMPILER__parse__statement(ARIZONA__current* curren
             COMPILER__close__parsling_namespace(temp);
 
             // check for the equals sign
-            if (ARIZONA__check__current_within_range(look_ahead_current) && COMPILER__read__lexling_from_current(look_ahead_current).type == COMPILER__lt__equals) {
+            if (BASIC__Check__CurrentWithinRange(look_ahead_current) && COMPILER__read__lexling_from_current(look_ahead_current).type == COMPILER__lt__equals) {
                 // is a named scope
-                is_scoped_offset = ARIZONA__bt__true;
+                is_scoped_offset = BASIC__BT__True;
             }
         }
 
         // is a scope
-        if (is_scoped_offset == ARIZONA__bt__true) {
+        if (is_scoped_offset == BASIC__BT__True) {
             // is a named scope
             output.type = COMPILER__stt__subscope;
 
@@ -849,22 +849,22 @@ COMPILER__parsling_statement COMPILER__parse__statement(ARIZONA__current* curren
             output.type = COMPILER__stt__offset;
         }
     // is a function call
-    } else if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__name) {
+    } else if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__name) {
         // get name
         output.name = COMPILER__create__parsling_argument(COMPILER__pat__offset, COMPILER__parse__namespace(current, error), COMPILER__create_null__namespace(), COMPILER__create_null__namespace());
-        if (COMPILER__check__error_occured(error) == ARIZONA__bt__true) {
+        if (COMPILER__check__error_occured(error) == BASIC__BT__True) {
             return output;
         }
 
         // get inputs
         output.inputs = COMPILER__parse__statement_arguments(current, argument_location, error);
-        if (COMPILER__check__error_occured(error) == ARIZONA__bt__true) {
+        if (COMPILER__check__error_occured(error) == BASIC__BT__True) {
             return output;
         }
 
         // get outputs
         output.outputs = COMPILER__parse__statement_arguments(current, argument_location, error);
-        if (COMPILER__check__error_occured(error) == ARIZONA__bt__true) {
+        if (COMPILER__check__error_occured(error) == BASIC__BT__True) {
             return output;
         }
 
@@ -888,11 +888,11 @@ COMPILER__parsling_statement COMPILER__parse__statement(ARIZONA__current* curren
 }
 
 // parse a scope
-COMPILER__parsling_scope COMPILER__parse__scope(ARIZONA__current* current, COMPILER__error* error) {
+COMPILER__parsling_scope COMPILER__parse__scope(BASIC__Current* current, COMPILER__error* error) {
     COMPILER__parsling_scope output;
 
     // check for scope opener
-    if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__left_curly_bracket) {
+    if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__left_curly_bracket) {
         // advance current
         COMPILER__advance__lexling_current(current, 1);
     // scope opener not found, error
@@ -911,7 +911,7 @@ COMPILER__parsling_scope COMPILER__parse__scope(ARIZONA__current* current, COMPI
     }
     
     // get statements
-    while (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type != COMPILER__lt__right_curly_bracket) {
+    while (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type != COMPILER__lt__right_curly_bracket) {
         // parse statement
         COMPILER__parsling_statement statement = COMPILER__parse__statement(current, COMPILER__palt__function_call, error);
         if (COMPILER__check__error_occured(error)) {
@@ -930,7 +930,7 @@ COMPILER__parsling_scope COMPILER__parse__scope(ARIZONA__current* current, COMPI
     }
 
     // check for scope closer
-    if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__right_curly_bracket) {
+    if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__right_curly_bracket) {
         // advance current
         COMPILER__advance__lexling_current(current, 1);
     // scope opener not found, error
@@ -945,7 +945,7 @@ COMPILER__parsling_scope COMPILER__parse__scope(ARIZONA__current* current, COMPI
 }
 
 // parse a structure
-COMPILER__parsling_structure COMPILER__parse__structure(ARIZONA__current* current, COMPILER__error* error) {
+COMPILER__parsling_structure COMPILER__parse__structure(BASIC__Current* current, COMPILER__error* error) {
     COMPILER__parsling_structure output = COMPILER__create_null__parsling_structure();
 
     // open type names list
@@ -955,7 +955,7 @@ COMPILER__parsling_structure COMPILER__parse__structure(ARIZONA__current* curren
     }
 
     // parse type names
-    while (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__exclamation_point) {
+    while (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__exclamation_point) {
         // skip past exclamation point
         COMPILER__advance__lexling_current(current, 1);
         
@@ -974,7 +974,7 @@ COMPILER__parsling_structure COMPILER__parse__structure(ARIZONA__current* curren
     }
 
     // check for equals sign
-    if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__equals) {
+    if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__equals) {
         // no saving data necessary, next lexling
         COMPILER__advance__lexling_current(current, 1);
     // error
@@ -996,7 +996,7 @@ COMPILER__parsling_structure COMPILER__parse__structure(ARIZONA__current* curren
 }
 
 // parse a function
-COMPILER__parsling_function COMPILER__parse__function(ARIZONA__current* current, COMPILER__error* error) {
+COMPILER__parsling_function COMPILER__parse__function(BASIC__Current* current, COMPILER__error* error) {
     COMPILER__parsling_function output = COMPILER__create_null__parsling_function();
 
     // parse header
@@ -1006,7 +1006,7 @@ COMPILER__parsling_function COMPILER__parse__function(ARIZONA__current* current,
     }
 
     // check for equals sign
-    if (ARIZONA__check__current_within_range(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__equals) {
+    if (BASIC__Check__CurrentWithinRange(*current) && COMPILER__read__lexling_from_current(*current).type == COMPILER__lt__equals) {
         // no saving data necessary, next lexling
         COMPILER__advance__lexling_current(current, 1);
     // error
@@ -1020,8 +1020,8 @@ COMPILER__parsling_function COMPILER__parse__function(ARIZONA__current* current,
 
     // parse scope
     output.scope.subscope = COMPILER__parse__scope(current, error);
-    output.scope.inputs = ARIZONA__create_null__counted_list();
-    output.scope.outputs = ARIZONA__create_null__counted_list();
+    output.scope.inputs = BASIC__CreateNull__CountedList();
+    output.scope.outputs = BASIC__CreateNull__CountedList();
     output.scope.type = COMPILER__stt__subscope;
     output.scope.subscope_flag_name = COMPILER__create__parsling_argument(COMPILER__pat__name, COMPILER__create_null__namespace(), COMPILER__create_null__namespace(), COMPILER__create_null__namespace());
     output.scope.name = COMPILER__create__parsling_argument(COMPILER__pat__name, COMPILER__create_null__namespace(), COMPILER__create_null__namespace(), COMPILER__create_null__namespace());
@@ -1034,7 +1034,7 @@ COMPILER__parsling_program COMPILER__parse__program(COMPILER__lexlings lexlings,
     COMPILER__parsling_program output;
     COMPILER__parsling_function temp_function;
     COMPILER__parsling_structure temp_structure;
-    ARIZONA__current current_lexling;
+    BASIC__Current current_lexling;
 
     // open the function list
     output.functions = COMPILER__open__counted_list_with_error(sizeof(COMPILER__parsling_function) * 64, error);
@@ -1049,10 +1049,10 @@ COMPILER__parsling_program COMPILER__parse__program(COMPILER__lexlings lexlings,
     }
 
     // setup current
-    current_lexling = ARIZONA__calculate__list_current_buffer(&lexlings.data.list);
+    current_lexling = BASIC__Calculate__ListCurrentBuffer(&lexlings.data.list);
 
     // parse functions & structures
-    while (ARIZONA__check__current_within_range(current_lexling)) {
+    while (BASIC__Check__CurrentWithinRange(current_lexling)) {
         // if end of files
         if (COMPILER__read__lexling_from_current(current_lexling).type == COMPILER__lt__end_of_files) {
             // finished parsing all files
@@ -1083,7 +1083,7 @@ COMPILER__parsling_program COMPILER__parse__program(COMPILER__lexlings lexlings,
         }
 
         // check for error
-        if (COMPILER__check__error_occured(error) == ARIZONA__bt__true) {
+        if (COMPILER__check__error_occured(error) == BASIC__BT__True) {
             goto quit;
         }
     }
@@ -1096,22 +1096,22 @@ COMPILER__parsling_program COMPILER__parse__program(COMPILER__lexlings lexlings,
 
 // print namespace
 void COMPILER__print__namespace(COMPILER__namespace name) {
-    ARIZONA__current current_lexling;
+    BASIC__Current current_lexling;
 
     // setup current
-    current_lexling = ARIZONA__calculate__current_from_list_filled_index(&name.lexlings.list);
+    current_lexling = BASIC__Calculate__CurrentFromListFilledIndex(&name.lexlings.list);
 
     // print starting name lexling
-    ARIZONA__print__buffer(COMPILER__read__lexling_from_current(current_lexling).value);
+    BASIC__Print__Buffer(COMPILER__read__lexling_from_current(current_lexling).value);
     current_lexling.start += sizeof(COMPILER__lexling);
 
     // for each remaining lexling
-    while (ARIZONA__check__current_within_range(current_lexling)) {
+    while (BASIC__Check__CurrentWithinRange(current_lexling)) {
         // print colon
         printf(":");
 
         // print name
-        ARIZONA__print__buffer(COMPILER__read__lexling_from_current(current_lexling).value);
+        BASIC__Print__Buffer(COMPILER__read__lexling_from_current(current_lexling).value);
         current_lexling.start += sizeof(COMPILER__lexling);
     }
 
@@ -1122,21 +1122,21 @@ void COMPILER__print__namespace(COMPILER__namespace name) {
 void COMPILER__print__parsling_argument(COMPILER__parsling_argument argument) {
     // print type
     printf("[");
-    ARIZONA__print__buffer(COMPILER__convert__general_argument_type_to_string_buffer(argument.category));
+    BASIC__Print__Buffer(COMPILER__convert__general_argument_type_to_string_buffer(argument.category));
     printf("]");
 
     // print data
     COMPILER__print__namespace(argument.name);
 
     // print type modifier if exists
-    if (ARIZONA__check__empty_list(argument.type.lexlings.list) == ARIZONA__bt__false) {
+    if (BASIC__Check__EmptyList(argument.type.lexlings.list) == BASIC__BT__False) {
         // print type modifier
         printf("[type]");
         COMPILER__print__namespace(argument.type);
     }
 
     // print tag modifier if exists
-    if (ARIZONA__check__empty_list(argument.tag.lexlings.list) == ARIZONA__bt__false) {
+    if (BASIC__Check__EmptyList(argument.tag.lexlings.list) == BASIC__BT__False) {
         // print tag modifier
         printf("[tag]");
         COMPILER__print__namespace(argument.tag);
@@ -1146,14 +1146,14 @@ void COMPILER__print__parsling_argument(COMPILER__parsling_argument argument) {
 }
 
 // print arguments
-void COMPILER__print__parsling_arguments(ARIZONA__counted_list* arguments) {
-    ARIZONA__current current = ARIZONA__calculate__current_from_list_filled_index(&(*arguments).list);
+void COMPILER__print__parsling_arguments(BASIC__CountedList* arguments) {
+    BASIC__Current current = BASIC__Calculate__CurrentFromListFilledIndex(&(*arguments).list);
 
     // print opener
     printf("(");
 
     // for each name
-    while (ARIZONA__check__current_within_range(current)) {
+    while (BASIC__Check__CurrentWithinRange(current)) {
         // print separator
         if (current.start != (*arguments).list.buffer.start) {
             // print
@@ -1174,12 +1174,12 @@ void COMPILER__print__parsling_arguments(ARIZONA__counted_list* arguments) {
 }
 
 // forward declaration
-void COMPILER__print__parsed_scope(COMPILER__parsling_scope scope, ARIZONA__tab_count tab_depth);
+void COMPILER__print__parsed_scope(COMPILER__parsling_scope scope, BASIC__TabCount tab_depth);
 
 // print statement
-void COMPILER__print__parsed_statement(COMPILER__parsling_statement statement, ARIZONA__tab_count tab_depth) {
+void COMPILER__print__parsed_statement(COMPILER__parsling_statement statement, BASIC__TabCount tab_depth) {
     // print tabs
-    ARIZONA__print__tabs(tab_depth);
+    BASIC__Print__Tabs(tab_depth);
 
     // print statement
     if (statement.type == COMPILER__stt__offset) {
@@ -1204,11 +1204,11 @@ void COMPILER__print__parsed_statement(COMPILER__parsling_statement statement, A
     } else if (statement.type == COMPILER__stt__subscope) {
         // print scope
         printf("@[subscope]");
-        if (COMPILER__check__empty_namespace(statement.name.name) == ARIZONA__bt__false) {
+        if (COMPILER__check__empty_namespace(statement.name.name) == BASIC__BT__False) {
             COMPILER__print__namespace(statement.name.name);
         }
         printf(" ");
-        if (COMPILER__check__empty_namespace(statement.name.name) == ARIZONA__bt__false) {
+        if (COMPILER__check__empty_namespace(statement.name.name) == BASIC__BT__False) {
         COMPILER__print__namespace(statement.subscope_flag_name.name);
         }
         printf(":\n");
@@ -1219,13 +1219,13 @@ void COMPILER__print__parsed_statement(COMPILER__parsling_statement statement, A
 }
 
 // print a scope
-void COMPILER__print__parsed_scope(COMPILER__parsling_scope scope, ARIZONA__tab_count tab_depth) {
-    ARIZONA__current current_statement = ARIZONA__calculate__current_from_list_filled_index(&scope.statements.list);
+void COMPILER__print__parsed_scope(COMPILER__parsling_scope scope, BASIC__TabCount tab_depth) {
+    BASIC__Current current_statement = BASIC__Calculate__CurrentFromListFilledIndex(&scope.statements.list);
 
     // print statements
-    if (ARIZONA__check__empty_list(scope.statements.list) == ARIZONA__bt__false) {
+    if (BASIC__Check__EmptyList(scope.statements.list) == BASIC__BT__False) {
         // print each statement
-        while (ARIZONA__check__current_within_range(current_statement)) {
+        while (BASIC__Check__CurrentWithinRange(current_statement)) {
             // print statement
             COMPILER__print__parsed_statement(*(COMPILER__parsling_statement*)current_statement.start, tab_depth);
 
@@ -1238,9 +1238,9 @@ void COMPILER__print__parsed_scope(COMPILER__parsling_scope scope, ARIZONA__tab_
 }
 
 // print a function
-void COMPILER__print__parsed_function(COMPILER__parsling_function function, ARIZONA__tab_count tab_depth) {
+void COMPILER__print__parsed_function(COMPILER__parsling_function function, BASIC__TabCount tab_depth) {
     // print header
-    ARIZONA__print__tabs(tab_depth);
+    BASIC__Print__Tabs(tab_depth);
     printf("Function: ");
     if (function.header.type != COMPILER__stt__invalid) {
         COMPILER__print__parsed_statement(function.header, 0);
@@ -1253,15 +1253,15 @@ void COMPILER__print__parsed_function(COMPILER__parsling_function function, ARIZ
 }
 
 // print a structure
-void COMPILER__print__parsed_structure(COMPILER__parsling_structure structure, ARIZONA__tab_count tab_depth) {
-    ARIZONA__current current_name = ARIZONA__calculate__current_from_list_filled_index(&structure.type_names.list);
+void COMPILER__print__parsed_structure(COMPILER__parsling_structure structure, BASIC__TabCount tab_depth) {
+    BASIC__Current current_name = BASIC__Calculate__CurrentFromListFilledIndex(&structure.type_names.list);
 
     // print header
-    ARIZONA__print__tabs(tab_depth);
+    BASIC__Print__Tabs(tab_depth);
     printf("Structure: ");
 
     // print names
-    while (ARIZONA__check__current_within_range(current_name)) {
+    while (BASIC__Check__CurrentWithinRange(current_name)) {
         // print name
         COMPILER__print__parsling_argument((*(COMPILER__parsling_argument*)current_name.start));
 
@@ -1280,14 +1280,14 @@ void COMPILER__print__parsed_structure(COMPILER__parsling_structure structure, A
 
 // print a program
 void COMPILER__print__parsed_program(COMPILER__parsling_program program) {
-    ARIZONA__current current_structure = ARIZONA__calculate__current_from_list_filled_index(&program.structures.list);
-    ARIZONA__current current_function = ARIZONA__calculate__current_from_list_filled_index(&program.functions.list);
+    BASIC__Current current_structure = BASIC__Calculate__CurrentFromListFilledIndex(&program.structures.list);
+    BASIC__Current current_function = BASIC__Calculate__CurrentFromListFilledIndex(&program.functions.list);
     
     // print header
     printf("Parsed Program:\n");
 
     // print each structure
-    while (ARIZONA__check__current_within_range(current_structure)) {
+    while (BASIC__Check__CurrentWithinRange(current_structure)) {
         // print structure
         COMPILER__print__parsed_structure(*(COMPILER__parsling_structure*)current_structure.start, 1);
 
@@ -1296,7 +1296,7 @@ void COMPILER__print__parsed_program(COMPILER__parsling_program program) {
     }
 
     // print each function
-    while (ARIZONA__check__current_within_range(current_function)) {
+    while (BASIC__Check__CurrentWithinRange(current_function)) {
         // print function
         COMPILER__print__parsed_function(*(COMPILER__parsling_function*)current_function.start, 1);
 

@@ -10,13 +10,13 @@
 typedef struct COMPILER__accountling_structure_member {
     COMPILER__structure_index structure_ID; // the ID of the member's type
     COMPILER__namespace name; // the namespace of the member
-    ARIZONA__bt predefined; // if the member is built in statically
+    BASIC__BT predefined; // if the member is built in statically
 } COMPILER__accountling_structure_member;
 
 // close a predefined accountling structure member
 void COMPILER__close__accountling_structure_member(COMPILER__accountling_structure_member member) {
     // close namespace
-    if (member.predefined == ARIZONA__bt__true) {
+    if (member.predefined == BASIC__BT__True) {
         COMPILER__close__parsling_namespace(member.name);
     }
 
@@ -24,12 +24,12 @@ void COMPILER__close__accountling_structure_member(COMPILER__accountling_structu
 }
 
 // append accountling structure member
-void COMPILER__append__accountling_structure_member(ARIZONA__list* list, COMPILER__accountling_structure_member data, COMPILER__error* error) {
+void COMPILER__append__accountling_structure_member(BASIC__List* list, COMPILER__accountling_structure_member data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__accountling_structure_member), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__accountling_structure_member), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__accountling_structure_member*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__accountling_structure_member*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__accountling_structure_member);
@@ -40,23 +40,23 @@ void COMPILER__append__accountling_structure_member(ARIZONA__list* list, COMPILE
 // one structure
 typedef struct COMPILER__accountling_structure {
     COMPILER__namespace name; // copied from parser when user defined, opened explicitly when predefined
-    ARIZONA__counted_list members; // COMPILER__accountling_structure_member
+    BASIC__CountedList members; // COMPILER__accountling_structure_member
     DUST__cell_count cell_count; // the count of all cells
-    ARIZONA__bt predefined;
+    BASIC__BT predefined;
 } COMPILER__accountling_structure;
 
 // close one structure
 void COMPILER__close__accountling_structure(COMPILER__accountling_structure structure) {
     // close name
-    if (structure.predefined == ARIZONA__bt__true) {
+    if (structure.predefined == BASIC__BT__True) {
         COMPILER__close__parsling_namespace(structure.name);
     }
 
     // set current
-    ARIZONA__current current_member = ARIZONA__calculate__current_from_list_filled_index(&structure.members.list);
+    BASIC__Current current_member = BASIC__Calculate__CurrentFromListFilledIndex(&structure.members.list);
 
     // for each member
-    while (ARIZONA__check__current_within_range(current_member)) {
+    while (BASIC__Check__CurrentWithinRange(current_member)) {
         // get member
         COMPILER__accountling_structure_member member = *(COMPILER__accountling_structure_member*)current_member.start;
 
@@ -68,18 +68,18 @@ void COMPILER__close__accountling_structure(COMPILER__accountling_structure stru
     }
 
     // close members
-    ARIZONA__close__counted_list(structure.members);
+    BASIC__Close__CountedList(structure.members);
 
     return;
 }
 
 // append accountling structure
-void COMPILER__append__accountling_structure(ARIZONA__list* list, COMPILER__accountling_structure data, COMPILER__error* error) {
+void COMPILER__append__accountling_structure(BASIC__List* list, COMPILER__accountling_structure data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__accountling_structure), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__accountling_structure), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__accountling_structure*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__accountling_structure*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__accountling_structure);
@@ -89,19 +89,19 @@ void COMPILER__append__accountling_structure(ARIZONA__list* list, COMPILER__acco
 
 // all structures
 typedef struct COMPILER__accountling_structures {
-    ARIZONA__counted_list name_table; // COMPILER__namespace
-    ARIZONA__counted_list data_table; // COMPILER__accountling_structure
+    BASIC__CountedList name_table; // COMPILER__namespace
+    BASIC__CountedList data_table; // COMPILER__accountling_structure
 } COMPILER__accountling_structures;
 
 // close accountling structures
 void COMPILER__close__accountling_structures(COMPILER__accountling_structures structures) {
     // close name table
     // close each predefined name
-    ARIZONA__current current_table_name = ARIZONA__calculate__current_from_list_filled_index(&structures.name_table.list);
+    BASIC__Current current_table_name = BASIC__Calculate__CurrentFromListFilledIndex(&structures.name_table.list);
     COMPILER__structure_index name_index = 0;
 
     // for each name
-    while (ARIZONA__check__current_within_range(current_table_name) && name_index < COMPILER__ptt__USER_DEFINED_START) {
+    while (BASIC__Check__CurrentWithinRange(current_table_name) && name_index < COMPILER__ptt__USER_DEFINED_START) {
         // close name
         COMPILER__close__parsling_namespace(*(COMPILER__namespace*)current_table_name.start);
 
@@ -111,14 +111,14 @@ void COMPILER__close__accountling_structures(COMPILER__accountling_structures st
     }
 
     // close list
-    ARIZONA__close__counted_list(structures.name_table);
+    BASIC__Close__CountedList(structures.name_table);
 
     // close structures
     // setup current
-    ARIZONA__current current_structure = ARIZONA__calculate__current_from_list_filled_index(&structures.data_table.list);
+    BASIC__Current current_structure = BASIC__Calculate__CurrentFromListFilledIndex(&structures.data_table.list);
 
     // for each structure
-    while (ARIZONA__check__current_within_range(current_structure)) {
+    while (BASIC__Check__CurrentWithinRange(current_structure)) {
         // get structure
         COMPILER__accountling_structure structure = *(COMPILER__accountling_structure*)current_structure.start;
 
@@ -130,7 +130,7 @@ void COMPILER__close__accountling_structures(COMPILER__accountling_structures st
     }
 
     // close data table
-    ARIZONA__close__counted_list(structures.data_table);
+    BASIC__Close__CountedList(structures.data_table);
 
     return;
 }
@@ -138,17 +138,17 @@ void COMPILER__close__accountling_structures(COMPILER__accountling_structures st
 // one function header
 typedef struct COMPILER__accountling_function_header {
     COMPILER__namespace name;
-    ARIZONA__counted_list input_types; // COMPILER__structure_index
-    ARIZONA__counted_list output_types; // COMPILER__structure_index
+    BASIC__CountedList input_types; // COMPILER__structure_index
+    BASIC__CountedList output_types; // COMPILER__structure_index
 } COMPILER__accountling_function_header;
 
 // append accountling function header
-void COMPILER__append__accountling_function_header(ARIZONA__list* list, COMPILER__accountling_function_header data, COMPILER__error* error) {
+void COMPILER__append__accountling_function_header(BASIC__List* list, COMPILER__accountling_function_header data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__accountling_function_header), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__accountling_function_header), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__accountling_function_header*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__accountling_function_header*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__accountling_function_header);
@@ -175,7 +175,7 @@ COMPILER__accountling_function_header_location COMPILER__create__accountling_fun
 
 // all function headers
 typedef struct COMPILER__accountling_function_headers {
-    ARIZONA__counted_list category[COMPILER__afht__COUNT]; // all headers categories, COMPILER__accountling_function_header, COMPILER__afht
+    BASIC__CountedList category[COMPILER__afht__COUNT]; // all headers categories, COMPILER__accountling_function_header, COMPILER__afht
 } COMPILER__accountling_function_headers;
 
 // open function headers
@@ -183,8 +183,8 @@ COMPILER__accountling_function_headers COMPILER__open__accountling_function_head
     COMPILER__accountling_function_headers output;
 
     // null init
-    output.category[COMPILER__afht__predefined] = ARIZONA__create_null__counted_list();
-    output.category[COMPILER__afht__user_defined] = ARIZONA__create_null__counted_list();
+    output.category[COMPILER__afht__predefined] = BASIC__CreateNull__CountedList();
+    output.category[COMPILER__afht__user_defined] = BASIC__CreateNull__CountedList();
     
     // open all lists
     output.category[COMPILER__afht__predefined] = COMPILER__open__counted_list_with_error(sizeof(COMPILER__accountling_function_header) * 16, error);
@@ -200,39 +200,39 @@ COMPILER__accountling_function_headers COMPILER__open__accountling_function_head
 }
 
 // close function headers counted list
-void COMPILER__close__accountling_function_headers__header_list(ARIZONA__counted_list headers, ARIZONA__bt close_namespaces) {
+void COMPILER__close__accountling_function_headers__header_list(BASIC__CountedList headers, BASIC__BT close_namespaces) {
     // check for empty list
-    if (ARIZONA__check__empty_list(headers.list) == ARIZONA__bt__true) {
+    if (BASIC__Check__EmptyList(headers.list) == BASIC__BT__True) {
         // nothing to close, quit
         return;
     }
 
     // close all headers
     // setup current
-    ARIZONA__current current_function_header = ARIZONA__calculate__current_from_list_filled_index(&headers.list);
+    BASIC__Current current_function_header = BASIC__Calculate__CurrentFromListFilledIndex(&headers.list);
 
     // for each header
-    while (ARIZONA__check__current_within_range(current_function_header)) {
+    while (BASIC__Check__CurrentWithinRange(current_function_header)) {
         // get header
         COMPILER__accountling_function_header function_header = *(COMPILER__accountling_function_header*)current_function_header.start;
 
         // close header
         // if namespace should be closed
-        if (close_namespaces == ARIZONA__bt__true) {
+        if (close_namespaces == BASIC__BT__True) {
             // close name
             COMPILER__close__parsling_namespace(function_header.name);
         }
 
         // close io
-        ARIZONA__close__counted_list(function_header.input_types);
-        ARIZONA__close__counted_list(function_header.output_types);
+        BASIC__Close__CountedList(function_header.input_types);
+        BASIC__Close__CountedList(function_header.output_types);
 
         // next header
         current_function_header.start += sizeof(COMPILER__accountling_function_header);
     }
 
     // close header buffer
-    ARIZONA__close__counted_list(headers);
+    BASIC__Close__CountedList(headers);
 
     return;
 }
@@ -240,8 +240,8 @@ void COMPILER__close__accountling_function_headers__header_list(ARIZONA__counted
 // close function headers
 void COMPILER__close__accountling_function_headers(COMPILER__accountling_function_headers headers) {
     // close lists
-    COMPILER__close__accountling_function_headers__header_list(headers.category[COMPILER__afht__predefined], ARIZONA__bt__true);
-    COMPILER__close__accountling_function_headers__header_list(headers.category[COMPILER__afht__user_defined], ARIZONA__bt__false);
+    COMPILER__close__accountling_function_headers__header_list(headers.category[COMPILER__afht__predefined], BASIC__BT__True);
+    COMPILER__close__accountling_function_headers__header_list(headers.category[COMPILER__afht__user_defined], BASIC__BT__False);
 
     return;
 }
@@ -268,12 +268,12 @@ COMPILER__accountling_variable_argument COMPILER__create_null__accountling_varia
 }
 
 // append accountling function header
-void COMPILER__append__accountling_variable_argument(ARIZONA__list* list, COMPILER__accountling_variable_argument data, COMPILER__error* error) {
+void COMPILER__append__accountling_variable_argument(BASIC__List* list, COMPILER__accountling_variable_argument data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__accountling_variable_argument), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__accountling_variable_argument), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__accountling_variable_argument*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__accountling_variable_argument*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__accountling_variable_argument);
@@ -284,7 +284,7 @@ void COMPILER__append__accountling_variable_argument(ARIZONA__list* list, COMPIL
 // one function scope
 typedef struct COMPILER__accountling_scope {
     COMPILER__accountling_variable_argument condition;
-    ARIZONA__counted_list statements; // COMPILER__accountling_statement
+    BASIC__CountedList statements; // COMPILER__accountling_statement
 } COMPILER__accountling_scope;
 
 // one statement
@@ -317,7 +317,7 @@ typedef struct COMPILER__accountling_statement {
     COMPILER__accountling_variable_argument copy__output;
 
     // packer data
-    ARIZONA__counted_list pack__inputs; // COMPILER__accountling_variable_argument
+    BASIC__CountedList pack__inputs; // COMPILER__accountling_variable_argument
     COMPILER__accountling_variable_argument pack_increment_start;
     COMPILER__accountling_variable_argument pack_increment_by;
     COMPILER__accountling_variable_argument pack__output;
@@ -393,8 +393,8 @@ typedef struct COMPILER__accountling_statement {
 
     // user defined function call inputs and outputs
     COMPILER__function_header_index function_call__calling_function_header_index;
-    ARIZONA__counted_list function_call__inputs; // COMPILER__accountling_variable_argument
-    ARIZONA__counted_list function_call__outputs; // COMPILER__accountling_variable_argument
+    BASIC__CountedList function_call__inputs; // COMPILER__accountling_variable_argument
+    BASIC__CountedList function_call__outputs; // COMPILER__accountling_variable_argument
 } COMPILER__accountling_statement;
 
 // create null accountling statement
@@ -411,20 +411,20 @@ COMPILER__accountling_statement COMPILER__create_null__accountling_statement() {
     output.print__variable_argument = COMPILER__create_null__accountling_variable_argument();
     output.offset_index = -1;
     output.scope_index = -1;
-    output.scope_data.statements = ARIZONA__create_null__counted_list();
-    output.function_call__inputs = ARIZONA__create_null__counted_list();
-    output.function_call__outputs = ARIZONA__create_null__counted_list();
+    output.scope_data.statements = BASIC__CreateNull__CountedList();
+    output.function_call__inputs = BASIC__CreateNull__CountedList();
+    output.function_call__outputs = BASIC__CreateNull__CountedList();
 
     return output;
 }
 
 // append accountling statement
-void COMPILER__append__accountling_statement(ARIZONA__list* list, COMPILER__accountling_statement data, COMPILER__error* error) {
+void COMPILER__append__accountling_statement(BASIC__List* list, COMPILER__accountling_statement data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__accountling_statement), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__accountling_statement), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__accountling_statement*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__accountling_statement*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__accountling_statement);
@@ -441,12 +441,12 @@ typedef struct COMPILER__accountling_scope_header {
 } COMPILER__accountling_scope_header;
 
 // append accountling scope header
-void COMPILER__append__accountling_scope_header(ARIZONA__list* list, COMPILER__accountling_scope_header data, COMPILER__error* error) {
+void COMPILER__append__accountling_scope_header(BASIC__List* list, COMPILER__accountling_scope_header data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__accountling_scope_header), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__accountling_scope_header), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__accountling_scope_header*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__accountling_scope_header*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__accountling_scope_header);
@@ -455,7 +455,7 @@ void COMPILER__append__accountling_scope_header(ARIZONA__list* list, COMPILER__a
 }
 
 // close accountling scope headers
-void COMPILER__close__accountling_scope_headers(ARIZONA__counted_list headers, COMPILER__error* error) {
+void COMPILER__close__accountling_scope_headers(BASIC__CountedList headers, COMPILER__error* error) {
     // search for dragon.master_scope
     // setup name
     COMPILER__namespace temp_name = COMPILER__open__namespace_from_single_lexling(COMPILER__open__lexling_from_string(COMPILER__define__master_namespace ".master_scope", COMPILER__lt__name, COMPILER__create_null__character_location()), error);
@@ -476,7 +476,7 @@ void COMPILER__close__accountling_scope_headers(ARIZONA__counted_list headers, C
     COMPILER__close__parsling_namespace(temp_name);
 
     // close list
-    ARIZONA__close__counted_list(headers);
+    BASIC__Close__CountedList(headers);
 
     return;
 }
@@ -525,12 +525,12 @@ COMPILER__accountling_variable COMPILER__create_null__accountling_variable() {
 }
 
 // append accountling variable
-void COMPILER__append__accountling_variable(ARIZONA__list* list, COMPILER__accountling_variable data, COMPILER__error* error) {
+void COMPILER__append__accountling_variable(BASIC__List* list, COMPILER__accountling_variable data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__accountling_variable), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__accountling_variable), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__accountling_variable*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__accountling_variable*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__accountling_variable);
@@ -540,7 +540,7 @@ void COMPILER__append__accountling_variable(ARIZONA__list* list, COMPILER__accou
 
 // all variable data for one function
 typedef struct COMPILER__accountling_variables {
-    ARIZONA__counted_list lists[COMPILER__avat__COUNT]; // COMPILER__accountling_variable
+    BASIC__CountedList lists[COMPILER__avat__COUNT]; // COMPILER__accountling_variable
 } COMPILER__accountling_variables;
 
 // open variables
@@ -564,7 +564,7 @@ COMPILER__accountling_variables COMPILER__open__variables(COMPILER__error* error
 void COMPILER__close__accountling_variables(COMPILER__accountling_variables variables) {
     // close data
     for (COMPILER__avat index = COMPILER__avat__master; index < COMPILER__avat__COUNT; index++) {
-        ARIZONA__close__counted_list(variables.lists[index]);
+        BASIC__Close__CountedList(variables.lists[index]);
     }
 
     return;
@@ -573,25 +573,25 @@ void COMPILER__close__accountling_variables(COMPILER__accountling_variables vari
 // one function
 typedef struct COMPILER__accountling_function {
     // program data
-    ARIZONA__counted_list offsets; // COMPILER__namespace
+    BASIC__CountedList offsets; // COMPILER__namespace
     COMPILER__accountling_variables variables;
-    ARIZONA__counted_list scope_headers; // COMPILER__accountling_scope_header
-    ARIZONA__counted_list strings; // ARIZONA__buffer
+    BASIC__CountedList scope_headers; // COMPILER__accountling_scope_header
+    BASIC__CountedList strings; // BASIC__Buffer
     COMPILER__accountling_scope scope;
-    ARIZONA__counted_list function_inputs; // COMPILER__accountling_variable_argument
-    ARIZONA__counted_list function_outputs; // COMPILER__accountling_variable_argument
+    BASIC__CountedList function_inputs; // COMPILER__accountling_variable_argument
+    BASIC__CountedList function_outputs; // COMPILER__accountling_variable_argument
 
     // statistics
     DUST__cell_count next_available_workspace_cell;
 } COMPILER__accountling_function;
 
 // append accountling function
-void COMPILER__append__accountling_function(ARIZONA__list* list, COMPILER__accountling_function data, COMPILER__error* error) {
+void COMPILER__append__accountling_function(BASIC__List* list, COMPILER__accountling_function data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__accountling_function), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__accountling_function), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__accountling_function*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__accountling_function*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__accountling_function);
@@ -612,30 +612,30 @@ void COMPILER__close__accountling_scope(COMPILER__accountling_scope scope) {
             COMPILER__close__accountling_scope(statement.scope_data);
         } else if (statement.statement_type == COMPILER__ast__predefined__pack__anything) {
             // close variables list
-            ARIZONA__close__counted_list(statement.pack__inputs);
+            BASIC__Close__CountedList(statement.pack__inputs);
         } else if (statement.statement_type == COMPILER__ast__user_defined_function_call) {
             // close io
-            ARIZONA__close__counted_list(statement.function_call__inputs);
-            ARIZONA__close__counted_list(statement.function_call__outputs);
+            BASIC__Close__CountedList(statement.function_call__inputs);
+            BASIC__Close__CountedList(statement.function_call__outputs);
         }
     }
 
     // close list
-    ARIZONA__close__counted_list(scope.statements);
+    BASIC__Close__CountedList(scope.statements);
     
     return;
 }
 
 // close strings
-void COMPILER__close__accountling_strings(ARIZONA__counted_list strings) {
+void COMPILER__close__accountling_strings(BASIC__CountedList strings) {
     // close each individual string
     for (COMPILER__string_index index = 0; index < strings.count; index++) {
         // close string
-        ARIZONA__close__buffer(((ARIZONA__buffer*)strings.list.buffer.start)[index]);
+        BASIC__Close__Buffer(((BASIC__Buffer*)strings.list.buffer.start)[index]);
     }
     
     // close list
-    ARIZONA__close__counted_list(strings);
+    BASIC__Close__CountedList(strings);
 
     return;
 }
@@ -643,7 +643,7 @@ void COMPILER__close__accountling_strings(ARIZONA__counted_list strings) {
 // close function
 void COMPILER__close__accountling_function(COMPILER__accountling_function function, COMPILER__error* error) {
     // close offsets
-    ARIZONA__close__counted_list(function.offsets);
+    BASIC__Close__CountedList(function.offsets);
 
     // close variables
     COMPILER__close__accountling_variables(function.variables);
@@ -658,8 +658,8 @@ void COMPILER__close__accountling_function(COMPILER__accountling_function functi
     COMPILER__close__accountling_scope(function.scope);
 
     // close function io
-    ARIZONA__close__counted_list(function.function_inputs);
-    ARIZONA__close__counted_list(function.function_outputs);
+    BASIC__Close__CountedList(function.function_inputs);
+    BASIC__Close__CountedList(function.function_outputs);
 
     return;
 }
@@ -667,7 +667,7 @@ void COMPILER__close__accountling_function(COMPILER__accountling_function functi
 // all functions
 typedef struct COMPILER__accountling_functions {
     COMPILER__accountling_function_headers headers;
-    ARIZONA__counted_list bodies; // COMPILER__accountling_function
+    BASIC__CountedList bodies; // COMPILER__accountling_function
 } COMPILER__accountling_functions;
 
 // close accountling functions
@@ -682,7 +682,7 @@ void COMPILER__close__accountling_functions(COMPILER__accountling_functions func
     }
     
     // close list
-    ARIZONA__close__counted_list(functions.bodies);
+    BASIC__Close__CountedList(functions.bodies);
 
     return;
 }
@@ -706,19 +706,19 @@ void COMPILER__close__accountling_program(COMPILER__accountling_program program,
 }
 
 // check to see if a type name exists
-COMPILER__structure_index COMPILER__find__accountling_structure_name_index(ARIZONA__counted_list structure_names, COMPILER__namespace searching_for) {
+COMPILER__structure_index COMPILER__find__accountling_structure_name_index(BASIC__CountedList structure_names, COMPILER__namespace searching_for) {
     COMPILER__structure_index output = 0;
 
     // check each structure entry or name
-    ARIZONA__current current_structure = ARIZONA__calculate__current_from_list_filled_index(&structure_names.list);
+    BASIC__Current current_structure = BASIC__Calculate__CurrentFromListFilledIndex(&structure_names.list);
 
     // check each entry
-    while (ARIZONA__check__current_within_range(current_structure)) {
+    while (BASIC__Check__CurrentWithinRange(current_structure)) {
         // get structure
         COMPILER__namespace name = *(COMPILER__namespace*)current_structure.start;
 
         // check name
-        if (COMPILER__check__identical_namespaces(searching_for, name) == ARIZONA__bt__true) {
+        if (COMPILER__check__identical_namespaces(searching_for, name) == BASIC__BT__True) {
             // match!
             return output;
         }
@@ -737,15 +737,15 @@ COMPILER__structure_member_index COMPILER__find__accountling_structure_member_na
     COMPILER__structure_member_index output = 0;
 
     // check each structure entry or name
-    ARIZONA__current current_member = ARIZONA__calculate__current_from_list_filled_index(&structure.members.list);
+    BASIC__Current current_member = BASIC__Calculate__CurrentFromListFilledIndex(&structure.members.list);
 
     // check each entry
-    while (ARIZONA__check__current_within_range(current_member)) {
+    while (BASIC__Check__CurrentWithinRange(current_member)) {
         // get member
         COMPILER__accountling_structure_member member = *(COMPILER__accountling_structure_member*)current_member.start;
 
         // check name
-        if (COMPILER__check__identical_namespaces(searching_for, member.name) == ARIZONA__bt__true) {
+        if (COMPILER__check__identical_namespaces(searching_for, member.name) == BASIC__BT__True) {
             // match!
             return output;
         }
@@ -760,13 +760,13 @@ COMPILER__structure_member_index COMPILER__find__accountling_structure_member_na
 }
 
 // generate predefined type names
-ARIZONA__counted_list COMPILER__account__structures__generate_predefined_type_names(ARIZONA__counted_list names, COMPILER__error* error) {
+BASIC__CountedList COMPILER__account__structures__generate_predefined_type_names(BASIC__CountedList names, COMPILER__error* error) {
     // loop through blueprint and generate structures
     // setup current
-    ARIZONA__current current_blueprintling = ARIZONA__create__buffer((ARIZONA__address)COMPILER__global__predefined_types, (ARIZONA__address)(COMPILER__global__predefined_types + sizeof(COMPILER__global__predefined_types) - 1));
+    BASIC__Current current_blueprintling = BASIC__Create__Buffer((BASIC__Address)COMPILER__global__predefined_types, (BASIC__Address)(COMPILER__global__predefined_types + sizeof(COMPILER__global__predefined_types) - 1));
 
     // loop until end of blueprint
-    while (ARIZONA__check__current_within_range(current_blueprintling) && COMPILER__read__blueprintling(&current_blueprintling) == COMPILER__abt__define_type) {
+    while (BASIC__Check__CurrentWithinRange(current_blueprintling) && COMPILER__read__blueprintling(&current_blueprintling) == COMPILER__abt__define_type) {
         // skip past define type marker
         COMPILER__next__blueprintling(&current_blueprintling);
 
@@ -804,13 +804,13 @@ ARIZONA__counted_list COMPILER__account__structures__generate_predefined_type_na
 }
 
 // generate predefined type data
-ARIZONA__counted_list COMPILER__account__structures__generate_predefined_type_data(ARIZONA__counted_list structure_data, COMPILER__error* error) {
+BASIC__CountedList COMPILER__account__structures__generate_predefined_type_data(BASIC__CountedList structure_data, COMPILER__error* error) {
     // loop through blueprint and generate structures
     // setup current
-    ARIZONA__current current_blueprintling = ARIZONA__create__buffer((ARIZONA__address)COMPILER__global__predefined_types, (ARIZONA__address)(COMPILER__global__predefined_types + sizeof(COMPILER__global__predefined_types) - 1));
+    BASIC__Current current_blueprintling = BASIC__Create__Buffer((BASIC__Address)COMPILER__global__predefined_types, (BASIC__Address)(COMPILER__global__predefined_types + sizeof(COMPILER__global__predefined_types) - 1));
 
     // loop until end of blueprint
-    while (ARIZONA__check__current_within_range(current_blueprintling) && COMPILER__read__blueprintling(&current_blueprintling) == COMPILER__abt__define_type) {
+    while (BASIC__Check__CurrentWithinRange(current_blueprintling) && COMPILER__read__blueprintling(&current_blueprintling) == COMPILER__abt__define_type) {
         // skip past define type marker
         COMPILER__next__blueprintling(&current_blueprintling);
 
@@ -819,12 +819,12 @@ ARIZONA__counted_list COMPILER__account__structures__generate_predefined_type_da
 
         // setup accountling structure structure
         COMPILER__accountling_structure accountling_structure;
-        accountling_structure.predefined = ARIZONA__bt__true;
+        accountling_structure.predefined = BASIC__BT__True;
         accountling_structure.name = COMPILER__open__namespace_from_single_lexling(COMPILER__open__lexling_from_string(COMPILER__global__predefined_type_names[definition_type], COMPILER__lt__name, COMPILER__create_null__character_location()), error);
         if (COMPILER__check__error_occured(error)) {
             return structure_data;
         }
-        accountling_structure.members = ARIZONA__create__counted_list(COMPILER__open__list_with_error(sizeof(COMPILER__accountling_structure_member) * 16, error), 0);
+        accountling_structure.members = BASIC__Create__CountedList(COMPILER__open__list_with_error(sizeof(COMPILER__accountling_structure_member) * 16, error), 0);
         if (COMPILER__check__error_occured(error)) {
             return structure_data;
         }
@@ -843,7 +843,7 @@ ARIZONA__counted_list COMPILER__account__structures__generate_predefined_type_da
             COMPILER__accountling_structure_member member_temp;
             member_temp.structure_ID = member_type;
             member_temp.name = COMPILER__open__namespace_from_single_lexling(COMPILER__open__lexling_from_string(COMPILER__global__predefined_type_member_names[member_name_ID], COMPILER__lt__name, COMPILER__create_null__character_location()), error);
-            member_temp.predefined = ARIZONA__bt__true;
+            member_temp.predefined = BASIC__BT__True;
             if (COMPILER__check__error_occured(error)) {
                 return structure_data;
             }
@@ -868,7 +868,7 @@ ARIZONA__counted_list COMPILER__account__structures__generate_predefined_type_da
 }
 
 // perform actual recurse
-void COMPILER__account__check__recursive_structures__do_search(ARIZONA__counted_list structures, COMPILER__stack_index current_stack_index, ARIZONA__buffer type_trace, COMPILER__error* error) {
+void COMPILER__account__check__recursive_structures__do_search(BASIC__CountedList structures, COMPILER__stack_index current_stack_index, BASIC__Buffer type_trace, COMPILER__error* error) {
     // get structure ID
     COMPILER__structure_index searching_for = ((COMPILER__structure_index*)type_trace.start)[current_stack_index];
 
@@ -908,9 +908,9 @@ void COMPILER__account__check__recursive_structures__do_search(ARIZONA__counted_
 }
 
 // check for recursive types
-void COMPILER__account__check__recursive_structures(ARIZONA__counted_list structures, COMPILER__error* error) {
+void COMPILER__account__check__recursive_structures(BASIC__CountedList structures, COMPILER__error* error) {
     // setup tracker
-    ARIZONA__buffer type_trace = ARIZONA__open__buffer(sizeof(COMPILER__structure_index) * structures.count);
+    BASIC__Buffer type_trace = BASIC__Open__Buffer(sizeof(COMPILER__structure_index) * structures.count);
 
     // check each structure
     for (COMPILER__structure_index top_index = 0; top_index < structures.count; top_index++) {
@@ -937,13 +937,13 @@ void COMPILER__account__check__recursive_structures(ARIZONA__counted_list struct
     quit:
 
     // destroy trace
-    ARIZONA__close__buffer(type_trace);
+    BASIC__Close__Buffer(type_trace);
 
     return;
 }
 
 // search one structure for its cell count
-void COMPILER__account__structures__calculate_structure_cell_counts__search(DUST__cell_count* cell_count, COMPILER__accountling_structures structures, COMPILER__structure_index searching, ARIZONA__tab_count tabs) {
+void COMPILER__account__structures__calculate_structure_cell_counts__search(DUST__cell_count* cell_count, COMPILER__accountling_structures structures, COMPILER__structure_index searching, BASIC__TabCount tabs) {
     // get structure
     COMPILER__accountling_structure structure = ((COMPILER__accountling_structure*)structures.data_table.list.buffer.start)[searching];
 
@@ -988,11 +988,11 @@ COMPILER__accountling_structures COMPILER__account__structures(COMPILER__parslin
     COMPILER__accountling_structures output;
 
     // open tables
-    output.name_table = ARIZONA__create__counted_list(COMPILER__open__list_with_error(sizeof(COMPILER__namespace) * 32, error), 0);
+    output.name_table = BASIC__Create__CountedList(COMPILER__open__list_with_error(sizeof(COMPILER__namespace) * 32, error), 0);
     if (COMPILER__check__error_occured(error)) {
         return output;
     }
-    output.data_table = ARIZONA__create__counted_list(COMPILER__open__list_with_error(sizeof(COMPILER__accountling_structure) * 32, error), 0);
+    output.data_table = BASIC__Create__CountedList(COMPILER__open__list_with_error(sizeof(COMPILER__accountling_structure) * 32, error), 0);
     if (COMPILER__check__error_occured(error)) {
         return output;
     }
@@ -1005,18 +1005,18 @@ COMPILER__accountling_structures COMPILER__account__structures(COMPILER__parslin
 
     // get all names
     // for each structure
-    ARIZONA__current current_structure = ARIZONA__calculate__current_from_list_filled_index(&parsling_program.structures.list);
+    BASIC__Current current_structure = BASIC__Calculate__CurrentFromListFilledIndex(&parsling_program.structures.list);
 
     // for each structure
-    while (ARIZONA__check__current_within_range(current_structure)) {
+    while (BASIC__Check__CurrentWithinRange(current_structure)) {
         // get structure
         COMPILER__parsling_structure structure = *(COMPILER__parsling_structure*)current_structure.start;
 
         // for each structure name
-        ARIZONA__current current_structure_name = ARIZONA__calculate__current_from_list_filled_index(&structure.type_names.list);
+        BASIC__Current current_structure_name = BASIC__Calculate__CurrentFromListFilledIndex(&structure.type_names.list);
 
         // for each structure name
-        while (ARIZONA__check__current_within_range(current_structure_name)) {
+        while (BASIC__Check__CurrentWithinRange(current_structure_name)) {
             // get name
             COMPILER__parsling_argument name = *(COMPILER__parsling_argument*)current_structure_name.start;
 
@@ -1051,32 +1051,32 @@ COMPILER__accountling_structures COMPILER__account__structures(COMPILER__parslin
 
     // get all structure data
     // for each structure
-    current_structure = ARIZONA__calculate__current_from_list_filled_index(&parsling_program.structures.list);
+    current_structure = BASIC__Calculate__CurrentFromListFilledIndex(&parsling_program.structures.list);
 
     // for each structure
-    while (ARIZONA__check__current_within_range(current_structure)) {
+    while (BASIC__Check__CurrentWithinRange(current_structure)) {
         // get structure
         COMPILER__parsling_structure parsling_structure = *(COMPILER__parsling_structure*)current_structure.start;
 
         // for each structure name
-        ARIZONA__current current_structure_name = ARIZONA__calculate__current_from_list_filled_index(&parsling_structure.type_names.list);
+        BASIC__Current current_structure_name = BASIC__Calculate__CurrentFromListFilledIndex(&parsling_structure.type_names.list);
 
         // for each structure name
-        while (ARIZONA__check__current_within_range(current_structure_name)) {
+        while (BASIC__Check__CurrentWithinRange(current_structure_name)) {
             // get name
             COMPILER__parsling_argument structure_name = *(COMPILER__parsling_argument*)current_structure_name.start;
 
             // setup accountling structure structure
             COMPILER__accountling_structure accountling_structure;
-            accountling_structure.predefined = ARIZONA__bt__false;
+            accountling_structure.predefined = BASIC__BT__False;
             accountling_structure.name = structure_name.name;
-            accountling_structure.members = ARIZONA__create__counted_list(COMPILER__open__list_with_error(sizeof(COMPILER__accountling_structure_member) * 16, error), 0);
+            accountling_structure.members = BASIC__Create__CountedList(COMPILER__open__list_with_error(sizeof(COMPILER__accountling_structure_member) * 16, error), 0);
             if (COMPILER__check__error_occured(error)) {
                 return output;
             }
 
             // for each structure member
-            ARIZONA__current current_structure_member = ARIZONA__calculate__current_from_list_filled_index(&parsling_structure.arguments.list);
+            BASIC__Current current_structure_member = BASIC__Calculate__CurrentFromListFilledIndex(&parsling_structure.arguments.list);
 
             // check for no arguments, this is an error
             if (parsling_structure.arguments.count < 1) {
@@ -1084,13 +1084,13 @@ COMPILER__accountling_structures COMPILER__account__structures(COMPILER__parslin
                 *error = COMPILER__open__error("Accounting Error: A structure cannot have zero members.", COMPILER__get__namespace_lexling_location(structure_name.name));
 
                 // close members
-                ARIZONA__close__counted_list(accountling_structure.members);
+                BASIC__Close__CountedList(accountling_structure.members);
 
                 return output;
             }
 
             // for each structure member
-            while (ARIZONA__check__current_within_range(current_structure_member)) {
+            while (BASIC__Check__CurrentWithinRange(current_structure_member)) {
                 // get member
                 COMPILER__parsling_argument parsling_member = *(COMPILER__parsling_argument*)current_structure_member.start;
 
@@ -1100,7 +1100,7 @@ COMPILER__accountling_structures COMPILER__account__structures(COMPILER__parslin
                     *error = COMPILER__open__error("Accounting Error: A structure member is of unknown type.", COMPILER__get__namespace_lexling_location(parsling_member.type));
 
                     // close members
-                    ARIZONA__close__counted_list(accountling_structure.members);
+                    BASIC__Close__CountedList(accountling_structure.members);
 
                     return output;
                 }
@@ -1111,7 +1111,7 @@ COMPILER__accountling_structures COMPILER__account__structures(COMPILER__parslin
                     *error = COMPILER__open__error("Accounting Error: A structure has itself as a member.", COMPILER__get__namespace_lexling_location(parsling_member.type));
 
                     // close members
-                    ARIZONA__close__counted_list(accountling_structure.members);
+                    BASIC__Close__CountedList(accountling_structure.members);
 
                     return output;
                 }
@@ -1120,7 +1120,7 @@ COMPILER__accountling_structures COMPILER__account__structures(COMPILER__parslin
                 COMPILER__accountling_structure_member accountling_member;
                 accountling_member.structure_ID = COMPILER__find__accountling_structure_name_index(output.name_table, parsling_member.type);
                 accountling_member.name = parsling_member.name;
-                accountling_member.predefined = ARIZONA__bt__false;
+                accountling_member.predefined = BASIC__BT__False;
 
                 // check for duplicate member
                 if (COMPILER__find__accountling_structure_member_name_index(accountling_structure, accountling_member.name) < accountling_structure.members.count) {
@@ -1128,7 +1128,7 @@ COMPILER__accountling_structures COMPILER__account__structures(COMPILER__parslin
                     *error = COMPILER__open__error("Accounting Error: A structure has two or more arguments with the same name.", COMPILER__get__namespace_lexling_location(parsling_member.name));
 
                     // free unused member
-                    ARIZONA__close__counted_list(accountling_structure.members);
+                    BASIC__Close__CountedList(accountling_structure.members);
 
                     return output;
                 }
@@ -1172,7 +1172,7 @@ COMPILER__accountling_structures COMPILER__account__structures(COMPILER__parslin
 }
 
 // check a specific function header
-ARIZONA__bt COMPILER__account__search_for_function_header__check_headers_equal(COMPILER__accountling_function_header a, COMPILER__accountling_function_header b) {
+BASIC__BT COMPILER__account__search_for_function_header__check_headers_equal(COMPILER__accountling_function_header a, COMPILER__accountling_function_header b) {
     // check namespace
     if (COMPILER__check__identical_namespaces(a.name, b.name)) {
         // check inputs
@@ -1202,31 +1202,31 @@ ARIZONA__bt COMPILER__account__search_for_function_header__check_headers_equal(C
         }
 
         // everything is equal, match!
-        return ARIZONA__bt__true;
+        return BASIC__BT__True;
     }
 
     not_equal:
 
     // not equal
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 }
 
 // search for a function header in one list
-COMPILER__function_header_index COMPILER__account__search_for_function_header__search_list(ARIZONA__counted_list headers_list, COMPILER__accountling_function_header searching_for) {
+COMPILER__function_header_index COMPILER__account__search_for_function_header__search_list(BASIC__CountedList headers_list, COMPILER__accountling_function_header searching_for) {
     // setup index
     COMPILER__function_header_index function_index = 0;
 
     // search each function header
     // setup current
-    ARIZONA__current current_header = ARIZONA__calculate__current_from_list_filled_index(&headers_list.list);
+    BASIC__Current current_header = BASIC__Calculate__CurrentFromListFilledIndex(&headers_list.list);
 
     // for each header (unless found which quits early)
-    while (ARIZONA__check__current_within_range(current_header)) {
+    while (BASIC__Check__CurrentWithinRange(current_header)) {
         // get header
         COMPILER__accountling_function_header header = *(COMPILER__accountling_function_header*)current_header.start;
 
         // check for match
-        if (COMPILER__account__search_for_function_header__check_headers_equal(header, searching_for) == ARIZONA__bt__true) {
+        if (COMPILER__account__search_for_function_header__check_headers_equal(header, searching_for) == BASIC__BT__True) {
             // match!
             return function_index;
         }
@@ -1267,10 +1267,10 @@ COMPILER__accountling_function_header_location COMPILER__account__search_for_fun
 COMPILER__accountling_function_headers COMPILER__account__functions__generate_predefined_function_headers(COMPILER__accountling_structures structures, COMPILER__accountling_function_headers headers, COMPILER__error* error) {
     // generate individual functions
     // setup current blueprintling
-    ARIZONA__current current_blueprintling = ARIZONA__create__buffer((ARIZONA__address)COMPILER__global__predefined_one_off_function_calls, (ARIZONA__address)COMPILER__global__predefined_one_off_function_calls + sizeof(COMPILER__global__predefined_one_off_function_calls) - 1);
+    BASIC__Current current_blueprintling = BASIC__Create__Buffer((BASIC__Address)COMPILER__global__predefined_one_off_function_calls, (BASIC__Address)COMPILER__global__predefined_one_off_function_calls + sizeof(COMPILER__global__predefined_one_off_function_calls) - 1);
 
     // for each definition
-    while (ARIZONA__check__current_within_range(current_blueprintling) && COMPILER__read__blueprintling(&current_blueprintling) == COMPILER__abt__define_function_call) {
+    while (BASIC__Check__CurrentWithinRange(current_blueprintling) && COMPILER__read__blueprintling(&current_blueprintling) == COMPILER__abt__define_function_call) {
         // skip past marker
         COMPILER__next__blueprintling(&current_blueprintling);
 
@@ -1293,7 +1293,7 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
         COMPILER__input_count input_count = COMPILER__read_and_next__blueprintling(&current_blueprintling);
 
         // allocate inputs
-        header.input_types = ARIZONA__create__counted_list(COMPILER__open__list_with_error(sizeof(COMPILER__structure_index) * 8, error), 0);
+        header.input_types = BASIC__Create__CountedList(COMPILER__open__list_with_error(sizeof(COMPILER__structure_index) * 8, error), 0);
         header.input_types.count = input_count;
 
         // get inputs
@@ -1309,7 +1309,7 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
         COMPILER__output_count output_count = COMPILER__read_and_next__blueprintling(&current_blueprintling);
 
         // allocate outputs
-        header.output_types = ARIZONA__create__counted_list(COMPILER__open__list_with_error(sizeof(COMPILER__structure_index) * 8, error), 0);
+        header.output_types = BASIC__Create__CountedList(COMPILER__open__list_with_error(sizeof(COMPILER__structure_index) * 8, error), 0);
         header.output_types.count = output_count;
 
         // get outputs
@@ -1341,11 +1341,11 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
         }
 
         // allocate io
-        header.input_types = ARIZONA__open__counted_list(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
+        header.input_types = BASIC__Open__CountedList(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             return headers;
         }
-        header.output_types = ARIZONA__open__counted_list(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
+        header.output_types = BASIC__Open__CountedList(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             return headers;
         }
@@ -1383,7 +1383,7 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
 
         // setup inputs
         // allocate inputs
-        header.input_types = ARIZONA__open__counted_list(sizeof(COMPILER__structure_index) * ((COMPILER__accountling_structure*)structures.data_table.list.buffer.start)[structure_index].members.count, &(*error).memory_error_occured);
+        header.input_types = BASIC__Open__CountedList(sizeof(COMPILER__structure_index) * ((COMPILER__accountling_structure*)structures.data_table.list.buffer.start)[structure_index].members.count, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             return headers;
         }
@@ -1400,7 +1400,7 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
 
         // setup outputs
         // allocate outputs
-        header.output_types = ARIZONA__open__counted_list(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
+        header.output_types = BASIC__Open__CountedList(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             return headers;
         }
@@ -1433,7 +1433,7 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
 
         // setup inputs
         // allocate inputs (no inputs so nothing to append)
-        header.input_types = ARIZONA__open__counted_list(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
+        header.input_types = BASIC__Open__CountedList(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             return headers;
         }
@@ -1441,7 +1441,7 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
 
         // setup outputs
         // allocate outputs
-        header.output_types = ARIZONA__open__counted_list(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
+        header.output_types = BASIC__Open__CountedList(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             return headers;
         }
@@ -1474,7 +1474,7 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
 
         // setup inputs
         // allocate inputs
-        header.input_types = ARIZONA__open__counted_list(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
+        header.input_types = BASIC__Open__CountedList(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             return headers;
         }
@@ -1492,7 +1492,7 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
 
         // setup outputs
         // allocate outputs
-        header.output_types = ARIZONA__open__counted_list(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
+        header.output_types = BASIC__Open__CountedList(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             return headers;
         }
@@ -1538,7 +1538,7 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
 
         // setup outputs
         // allocate outputs
-        header.output_types = ARIZONA__open__counted_list(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
+        header.output_types = BASIC__Open__CountedList(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             return headers;
         }
@@ -1588,7 +1588,7 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
 
         // setup outputs
         // allocate outputs
-        header.output_types = ARIZONA__open__counted_list(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
+        header.output_types = BASIC__Open__CountedList(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             return headers;
         }
@@ -1638,7 +1638,7 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
 
         // setup outputs
         // allocate outputs
-        header.output_types = ARIZONA__open__counted_list(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
+        header.output_types = BASIC__Open__CountedList(sizeof(COMPILER__structure_index) * 1, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             return headers;
         }
@@ -1657,15 +1657,15 @@ COMPILER__accountling_function_headers COMPILER__account__functions__generate_pr
 }
 
 // account all user defined function header arguments
-ARIZONA__counted_list COMPILER__account__functions__user_defined_function_header_arguments(ARIZONA__counted_list structure_names, ARIZONA__counted_list parsling_header_arguments, COMPILER__error* error) {
+BASIC__CountedList COMPILER__account__functions__user_defined_function_header_arguments(BASIC__CountedList structure_names, BASIC__CountedList parsling_header_arguments, COMPILER__error* error) {
     // allocate structure index list
-    ARIZONA__counted_list output = COMPILER__open__counted_list_with_error(sizeof(COMPILER__structure_index) * 8, error);
+    BASIC__CountedList output = COMPILER__open__counted_list_with_error(sizeof(COMPILER__structure_index) * 8, error);
 
     // setup current
-    ARIZONA__current current_parsling_argument = ARIZONA__calculate__current_from_list_filled_index(&parsling_header_arguments.list);
+    BASIC__Current current_parsling_argument = BASIC__Calculate__CurrentFromListFilledIndex(&parsling_header_arguments.list);
 
     // for each argument
-    while (ARIZONA__check__current_within_range(current_parsling_argument)) {
+    while (BASIC__Check__CurrentWithinRange(current_parsling_argument)) {
         // get argument
         COMPILER__parsling_argument parsling_argument = *(COMPILER__parsling_argument*)current_parsling_argument.start;
 
@@ -1696,13 +1696,13 @@ ARIZONA__counted_list COMPILER__account__functions__user_defined_function_header
 }
 
 // account all user defined function headers
-COMPILER__accountling_function_headers COMPILER__account__functions__user_defined_function_headers(COMPILER__accountling_function_headers headers, COMPILER__parsling_program parsling_program, ARIZONA__counted_list structure_names, COMPILER__error* error) {
+COMPILER__accountling_function_headers COMPILER__account__functions__user_defined_function_headers(COMPILER__accountling_function_headers headers, COMPILER__parsling_program parsling_program, BASIC__CountedList structure_names, COMPILER__error* error) {
     // for each function
     // setup current
-    ARIZONA__current current_function = ARIZONA__calculate__current_from_list_filled_index(&parsling_program.functions.list);
+    BASIC__Current current_function = BASIC__Calculate__CurrentFromListFilledIndex(&parsling_program.functions.list);
 
     // for each function
-    while (ARIZONA__check__current_within_range(current_function)) {
+    while (BASIC__Check__CurrentWithinRange(current_function)) {
         // get parsling function
         COMPILER__parsling_function parsling_function = *(COMPILER__parsling_function*)current_function.start;
 
@@ -1757,7 +1757,7 @@ COMPILER__scope_index COMPILER__account__functions__get_scope_index(COMPILER__ac
     // search each scope header for name
     while (output < (*accountling_function).scope_headers.count) {
         // check name
-        if (COMPILER__check__identical_namespaces(((COMPILER__accountling_scope_header*)(*accountling_function).scope_headers.list.buffer.start)[output].name, scope_name) == ARIZONA__bt__true) {
+        if (COMPILER__check__identical_namespaces(((COMPILER__accountling_scope_header*)(*accountling_function).scope_headers.list.buffer.start)[output].name, scope_name) == BASIC__BT__True) {
             // match!
             return output;
         }
@@ -1777,7 +1777,7 @@ COMPILER__offset_index COMPILER__account__functions__get_offset_index(COMPILER__
     // search each offset for name
     while (output < (*accountling_function).offsets.count) {
         // check name
-        if (COMPILER__check__identical_namespaces(((COMPILER__namespace*)(*accountling_function).offsets.list.buffer.start)[output], offset_name) == ARIZONA__bt__true) {
+        if (COMPILER__check__identical_namespaces(((COMPILER__namespace*)(*accountling_function).offsets.list.buffer.start)[output], offset_name) == BASIC__BT__True) {
             // match!
             return output;
         }
@@ -1794,10 +1794,10 @@ COMPILER__offset_index COMPILER__account__functions__get_offset_index(COMPILER__
 void COMPILER__account__functions__get_scope_level_data(COMPILER__accountling_function* accountling_function, COMPILER__parsling_scope parsling_scope, COMPILER__error* error) {
     // search through each statement
     // setup current
-    ARIZONA__current current_statement = ARIZONA__calculate__current_from_list_filled_index(&parsling_scope.statements.list);
+    BASIC__Current current_statement = BASIC__Calculate__CurrentFromListFilledIndex(&parsling_scope.statements.list);
 
     // for each statement
-    while (ARIZONA__check__current_within_range(current_statement)) {
+    while (BASIC__Check__CurrentWithinRange(current_statement)) {
         // get statement
         COMPILER__parsling_statement parsling_statement = *(COMPILER__parsling_statement*)current_statement.start;
 
@@ -1891,26 +1891,26 @@ void COMPILER__account__functions__get_function_level_data(COMPILER__accountling
 }
 
 // convert string to converted string
-ARIZONA__buffer COMPILER__translate__string_literal_to_translated_buffer(COMPILER__lexling string_literal, COMPILER__error* error) {
-    ARIZONA__buffer output = ARIZONA__create_null__buffer();
-    ARIZONA__length character_count = 0;
+BASIC__Buffer COMPILER__translate__string_literal_to_translated_buffer(COMPILER__lexling string_literal, COMPILER__error* error) {
+    BASIC__Buffer output = BASIC__CreateNull__Buffer();
+    BASIC__Length character_count = 0;
 
     // count characters
-    for (ARIZONA__character_index i = 1; i < ARIZONA__calculate__buffer_length(string_literal.value) - 1; i++) {
+    for (BASIC__CharacterIndex i = 1; i < BASIC__Calculate__BufferLength(string_literal.value) - 1; i++) {
         // check for escape sequence
-        if (((ARIZONA__character*)string_literal.value.start)[i] == '%') {
+        if (((BASIC__Character*)string_literal.value.start)[i] == '%') {
             // check for characters available
-            if (i + 3 <= ARIZONA__calculate__buffer_length(string_literal.value) - 1) {
+            if (i + 3 <= BASIC__Calculate__BufferLength(string_literal.value) - 1) {
                 // validate characters
-                ARIZONA__bt invalid_hexadecimal_character_1;
-                ARIZONA__bt invalid_hexadecimal_character_2;
-                ARIZONA__bt semi_colon_missing;
-                COMPILER__translate__character_to_hexadecimal(((ARIZONA__character*)string_literal.value.start)[i + 1], &invalid_hexadecimal_character_1);
-                COMPILER__translate__character_to_hexadecimal(((ARIZONA__character*)string_literal.value.start)[i + 2], &invalid_hexadecimal_character_2);
-                semi_colon_missing = (ARIZONA__bt)(((ARIZONA__character*)string_literal.value.start)[i + 3] != ';');
+                BASIC__BT invalid_hexadecimal_character_1;
+                BASIC__BT invalid_hexadecimal_character_2;
+                BASIC__BT semi_colon_missing;
+                COMPILER__translate__character_to_hexadecimal(((BASIC__Character*)string_literal.value.start)[i + 1], &invalid_hexadecimal_character_1);
+                COMPILER__translate__character_to_hexadecimal(((BASIC__Character*)string_literal.value.start)[i + 2], &invalid_hexadecimal_character_2);
+                semi_colon_missing = (BASIC__BT)(((BASIC__Character*)string_literal.value.start)[i + 3] != ';');
 
                 // determine validity
-                if (invalid_hexadecimal_character_1 != ARIZONA__bt__false || invalid_hexadecimal_character_2 != ARIZONA__bt__false || semi_colon_missing != ARIZONA__bt__false) {
+                if (invalid_hexadecimal_character_1 != BASIC__BT__False || invalid_hexadecimal_character_2 != BASIC__BT__False || semi_colon_missing != BASIC__BT__False) {
                     // invalid escape sequence
                     *error = COMPILER__open__error("Accounting Error: String literal has invalid escape sequences.", string_literal.location);
                     
@@ -1938,8 +1938,8 @@ ARIZONA__buffer COMPILER__translate__string_literal_to_translated_buffer(COMPILE
     }
 
     // allocate string
-    output = ARIZONA__open__buffer(character_count);
-    if (ARIZONA__check__empty_buffer(output)) {
+    output = BASIC__Open__Buffer(character_count);
+    if (BASIC__Check__EmptyBuffer(output)) {
         *error = COMPILER__open__internal_memory_error();
 
         return output;
@@ -1947,23 +1947,23 @@ ARIZONA__buffer COMPILER__translate__string_literal_to_translated_buffer(COMPILE
 
     // translate string
     character_count = 0;
-    for (ARIZONA__character_index i = 1; i < ARIZONA__calculate__buffer_length(string_literal.value) - 1; i++) {
+    for (BASIC__CharacterIndex i = 1; i < BASIC__Calculate__BufferLength(string_literal.value) - 1; i++) {
         // check for escape sequence
-        if (((ARIZONA__character*)string_literal.value.start)[i] == '%') {
+        if (((BASIC__Character*)string_literal.value.start)[i] == '%') {
             // validate characters
-            ARIZONA__bt invalid_hexadecimal_character_1;
-            ARIZONA__bt invalid_hexadecimal_character_2;
-            ARIZONA__character a = COMPILER__translate__character_to_hexadecimal(((ARIZONA__character*)string_literal.value.start)[i + 1], &invalid_hexadecimal_character_1);
-            ARIZONA__character b = COMPILER__translate__character_to_hexadecimal(((ARIZONA__character*)string_literal.value.start)[i + 2], &invalid_hexadecimal_character_2);
+            BASIC__BT invalid_hexadecimal_character_1;
+            BASIC__BT invalid_hexadecimal_character_2;
+            BASIC__Character a = COMPILER__translate__character_to_hexadecimal(((BASIC__Character*)string_literal.value.start)[i + 1], &invalid_hexadecimal_character_1);
+            BASIC__Character b = COMPILER__translate__character_to_hexadecimal(((BASIC__Character*)string_literal.value.start)[i + 2], &invalid_hexadecimal_character_2);
 
             // write character
-            ((ARIZONA__character*)output.start)[character_count] = b + (a << 4);
+            ((BASIC__Character*)output.start)[character_count] = b + (a << 4);
             
             // skip past characters
             i += 3;
         } else {
             // write character
-            ((ARIZONA__character*)output.start)[character_count] = ((ARIZONA__character*)string_literal.value.start)[i];
+            ((BASIC__Character*)output.start)[character_count] = ((BASIC__Character*)string_literal.value.start)[i];
         }
 
         // next character
@@ -1979,24 +1979,24 @@ COMPILER__accountling_variable COMPILER__account__functions__get_variable_by_var
 }
 
 // check variable argument is valid
-ARIZONA__bt COMPILER__check__accountling_variable_argument_is_declared(COMPILER__accountling_variables variables, COMPILER__accountling_variable_argument index) {
+BASIC__BT COMPILER__check__accountling_variable_argument_is_declared(COMPILER__accountling_variables variables, COMPILER__accountling_variable_argument index) {
     if (index.type == COMPILER__avat__master) {
         return (index.index < variables.lists[COMPILER__avat__master].count);
     } else if (index.type == COMPILER__avat__member) {
         return (index.index < variables.lists[COMPILER__avat__member].count);
     } else {
-        return ARIZONA__bt__false;
+        return BASIC__BT__False;
     }
 }
 
 // search a variable for a match
-ARIZONA__bt COMPILER__account__functions__get_variable_by_variable_argument__recursively(COMPILER__accountling_variables variables, COMPILER__accountling_variable_argument variable_argument, COMPILER__namespace name, COMPILER__lexling_index sub_name_index, COMPILER__accountling_variable_argument* output) {
+BASIC__BT COMPILER__account__functions__get_variable_by_variable_argument__recursively(COMPILER__accountling_variables variables, COMPILER__accountling_variable_argument variable_argument, COMPILER__namespace name, COMPILER__lexling_index sub_name_index, COMPILER__accountling_variable_argument* output) {
     // setup variable temp
     COMPILER__accountling_variable variable = COMPILER__account__functions__get_variable_by_variable_argument(variables, variable_argument);
     
     // check for empty members
     if (variable.members.start >= variables.lists[COMPILER__avat__member].count) {
-        return ARIZONA__bt__false;
+        return BASIC__BT__False;
     }
 
     // search each member
@@ -2005,7 +2005,7 @@ ARIZONA__bt COMPILER__account__functions__get_variable_by_variable_argument__rec
         COMPILER__accountling_variable member = COMPILER__account__functions__get_variable_by_variable_argument(variables, COMPILER__create__accountling_variable_argument(COMPILER__avat__member, member_index));
         
         // if names match
-        if (ARIZONA__calculate__buffer_contents_equal(member.name.value, COMPILER__get__lexling_by_index(name.lexlings, sub_name_index).value) == ARIZONA__bt__true) {
+        if (BASIC__Calculate__BufferContentsEqual(member.name.value, COMPILER__get__lexling_by_index(name.lexlings, sub_name_index).value) == BASIC__BT__True) {
             // name matches
             // if there are more names
             if (sub_name_index < name.lexlings.count - 1) {
@@ -2016,13 +2016,13 @@ ARIZONA__bt COMPILER__account__functions__get_variable_by_variable_argument__rec
                 // setup output
                 *output = COMPILER__create__accountling_variable_argument(COMPILER__avat__member, member_index);
 
-                return ARIZONA__bt__true;
+                return BASIC__BT__True;
             }
         }
     }
 
     // no matches
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 }
 
 // get a variable index by name
@@ -2035,7 +2035,7 @@ COMPILER__accountling_variable_argument COMPILER__account__functions__get_variab
         COMPILER__accountling_variable variable = ((COMPILER__accountling_variable*)variables.lists[COMPILER__avat__master].list.buffer.start)[master_index];
 
         // check master names
-        if (ARIZONA__calculate__buffer_contents_equal(variable.name.value, COMPILER__get__lexling_by_index(name.lexlings, 0).value)) {
+        if (BASIC__Calculate__BufferContentsEqual(variable.name.value, COMPILER__get__lexling_by_index(name.lexlings, 0).value)) {
             // check for master variable only
             if (name.lexlings.count < 2) {
                 // match!
@@ -2043,7 +2043,7 @@ COMPILER__accountling_variable_argument COMPILER__account__functions__get_variab
             // variable name is longer than just master
             } else {
                 // get variable
-                if (COMPILER__account__functions__get_variable_by_variable_argument__recursively(variables, COMPILER__create__accountling_variable_argument(COMPILER__avat__master, master_index), name, 1, &output) == ARIZONA__bt__true) {
+                if (COMPILER__account__functions__get_variable_by_variable_argument__recursively(variables, COMPILER__create__accountling_variable_argument(COMPILER__avat__master, master_index), name, 1, &output) == BASIC__BT__True) {
                     return output;
                 }
             }
@@ -2156,12 +2156,12 @@ void COMPILER__account__functions__mark_variable__generate_master_variable_and_s
 }
 
 // mark variable
-COMPILER__accountling_variable_argument COMPILER__account__functions__mark_variable(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_argument name, COMPILER__variable_type_index expected_type, COMPILER__asvt argument_location, ARIZONA__bt declare_if_nonexistant, ARIZONA__bt* is_valid_argument, COMPILER__error* error) {
+COMPILER__accountling_variable_argument COMPILER__account__functions__mark_variable(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_argument name, COMPILER__variable_type_index expected_type, COMPILER__asvt argument_location, BASIC__BT declare_if_nonexistant, BASIC__BT* is_valid_argument, COMPILER__error* error) {
     // get argument
     COMPILER__accountling_variable_argument argument = COMPILER__account__functions__get_variable_argument_by_name((*accountling_function).variables, name.name);
 
     // check for manual type setting & check for conflicting types
-    if (COMPILER__check__empty_namespace(name.type) == ARIZONA__bt__false && COMPILER__find__accountling_structure_name_index(structures.name_table, name.type) != expected_type) {
+    if (COMPILER__check__empty_namespace(name.type) == BASIC__BT__False && COMPILER__find__accountling_structure_name_index(structures.name_table, name.type) != expected_type) {
         // not a match
         goto failure;
     }
@@ -2171,7 +2171,7 @@ COMPILER__accountling_variable_argument COMPILER__account__functions__mark_varia
     if (name.name.lexlings.count < 2) {
         // check for variable declaration
         // is already declared
-        if (COMPILER__check__accountling_variable_argument_is_declared((*accountling_function).variables, argument) == ARIZONA__bt__true) {
+        if (COMPILER__check__accountling_variable_argument_is_declared((*accountling_function).variables, argument) == BASIC__BT__True) {
             // if types match, found correct function
             if (COMPILER__account__functions__get_variable_by_variable_argument((*accountling_function).variables, argument).type == expected_type) {
                 goto success;
@@ -2184,7 +2184,7 @@ COMPILER__accountling_variable_argument COMPILER__account__functions__mark_varia
             // if argument is in an output slot
             if (argument_location == COMPILER__asvt__output) {
                 // if declaration is enabled
-                if (declare_if_nonexistant == ARIZONA__bt__true) {
+                if (declare_if_nonexistant == BASIC__BT__True) {
                     // declare variable and all its sub-variables
                     COMPILER__account__functions__mark_variable__generate_master_variable_and_sub_variables(structures, accountling_function, name, expected_type, error);
                 }
@@ -2217,7 +2217,7 @@ COMPILER__accountling_variable_argument COMPILER__account__functions__mark_varia
     // otherwise, the variable MUST already be declared to access its members
     } else {
         // if already declared
-        if (COMPILER__check__accountling_variable_argument_is_declared((*accountling_function).variables, argument) == ARIZONA__bt__true) {
+        if (COMPILER__check__accountling_variable_argument_is_declared((*accountling_function).variables, argument) == BASIC__BT__True) {
             // if types match, found correct function
             if (COMPILER__account__functions__get_variable_by_variable_argument((*accountling_function).variables, argument).type == expected_type) {
                 goto success;
@@ -2235,16 +2235,16 @@ COMPILER__accountling_variable_argument COMPILER__account__functions__mark_varia
     }
 
     success:
-    *is_valid_argument = ARIZONA__bt__true;
+    *is_valid_argument = BASIC__BT__True;
     return argument;
 
     failure:
-    *is_valid_argument = ARIZONA__bt__false;
+    *is_valid_argument = BASIC__BT__False;
     return COMPILER__create_null__accountling_variable_argument();
 }
 
 // check for set
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__sets(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__sets(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // check for name & argument counts
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__set], parsling_statement.name.name) && parsling_statement.inputs.count == 1 && parsling_statement.outputs.count == 1) {
         // check for literal type
@@ -2252,17 +2252,17 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__s
         if (COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).category == COMPILER__pat__string_literal && COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0).category == COMPILER__pat__name) {
             // check output variable type
             // get index
-            ARIZONA__bt is_valid_argument;
-            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+            BASIC__BT is_valid_argument;
+            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || variable_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
 
             // convert string
-            ARIZONA__buffer string_data = COMPILER__translate__string_literal_to_translated_buffer(COMPILER__get__lexling_by_index(COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).name.lexlings, 0), error);
-            if (COMPILER__check__error_occured(error) && ARIZONA__check__empty_buffer(string_data) == ARIZONA__bt__false) {
+            BASIC__Buffer string_data = COMPILER__translate__string_literal_to_translated_buffer(COMPILER__get__lexling_by_index(COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).name.lexlings, 0), error);
+            if (COMPILER__check__error_occured(error) && BASIC__Check__EmptyBuffer(string_data) == BASIC__BT__False) {
                 // close string
-                ARIZONA__close__buffer(string_data);
+                BASIC__Close__Buffer(string_data);
                 goto failure;
             }
 
@@ -2284,13 +2284,13 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__s
         } else if (COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).category == COMPILER__pat__name && COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0).category == COMPILER__pat__name) {
             // temporaries
             DUST__cell_integer_value integer_value = 0;
-            ARIZONA__buffer integer_string = COMPILER__get__lexling_by_index(COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).name.lexlings, 0).value;
+            BASIC__Buffer integer_string = COMPILER__get__lexling_by_index(COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).name.lexlings, 0).value;
 
             // attempt translation
             if (COMPILER__translate__string_to_boolean(integer_string, &integer_value) || COMPILER__translate__string_to_binary(integer_string, &integer_value) || COMPILER__translate__string_to_integer(integer_string, &integer_value) || COMPILER__translate__string_to_hexadecimal(integer_string, &integer_value)) {
                 // get index
-                ARIZONA__bt is_valid_argument;
-                COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+                BASIC__BT is_valid_argument;
+                COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
                 if (COMPILER__check__error_occured(error) || variable_argument.type >= COMPILER__avat__COUNT) {
                     goto failure;
                 }
@@ -2316,23 +2316,23 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__s
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for printing
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__prints(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__prints(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is a character print
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__print__character], parsling_statement.name.name) && parsling_statement.inputs.count == 1 && parsling_statement.outputs.count == 0) {
         // if inputs are correct parsing type
         if (COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).category == COMPILER__pat__name) {
             // check input variable type
             // get index
-            ARIZONA__bt is_valid_argument;
-            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+            BASIC__BT is_valid_argument;
+            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || variable_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
@@ -2351,15 +2351,15 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__p
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for packers
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__copy(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__copy(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is a copy
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__copy], parsling_statement.name.name) && parsling_statement.inputs.count == 1 && COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).category == COMPILER__pat__name && parsling_statement.outputs.count == 1 && COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0).category == COMPILER__pat__name) {
         // get argument for type
@@ -2369,12 +2369,12 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__c
         }
 
         // get variable arguments
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument input_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__account__functions__get_variable_by_variable_argument((*accountling_function).variables, argument_type).type, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument input_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__account__functions__get_variable_by_variable_argument((*accountling_function).variables, argument_type).type, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || input_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__account__functions__get_variable_by_variable_argument((*accountling_function).variables, argument_type).type, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__account__functions__get_variable_by_variable_argument((*accountling_function).variables, argument_type).type, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -2399,15 +2399,15 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__c
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for packers
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__packers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__packers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is a packer
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__pack], parsling_statement.name.name) && parsling_statement.outputs.count == 1) {
         // get type
@@ -2417,8 +2417,8 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__p
         if (COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0).category == COMPILER__pat__name && packing_type < structures.name_table.count) {
             // check input variable type
             // get index
-            ARIZONA__bt is_valid_argument;
-            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), packing_type, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+            BASIC__BT is_valid_argument;
+            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), packing_type, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || variable_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
@@ -2432,7 +2432,7 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__p
                 for (COMPILER__structure_member_index index = 0; index < packing_structure.members.count; index++) {
                     // get statement and structure data
                     COMPILER__accountling_structure_member accountling_member = ((COMPILER__accountling_structure_member*)packing_structure.members.list.buffer.start)[index];
-                    COMPILER__accountling_variable_argument argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, index), accountling_member.structure_ID, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+                    COMPILER__accountling_variable_argument argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, index), accountling_member.structure_ID, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
                     if (COMPILER__check__error_occured(error)) {
                         goto failure;
                     }
@@ -2461,7 +2461,7 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__p
             for (COMPILER__structure_member_index index = 0; index < packing_structure.members.count; index++) {
                 // get argument
                 COMPILER__accountling_structure_member accountling_member = ((COMPILER__accountling_structure_member*)packing_structure.members.list.buffer.start)[index];
-                COMPILER__accountling_variable_argument argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, index), accountling_member.structure_ID, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+                COMPILER__accountling_variable_argument argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, index), accountling_member.structure_ID, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
 
                 // append argument
                 COMPILER__append__accountling_variable_argument(&(*accountling_statement).pack__inputs.list, argument, error);
@@ -2481,15 +2481,15 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__p
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for null packers
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__null_packers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__null_packers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is a packer
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__pack_null], parsling_statement.name.name) && parsling_statement.inputs.count == 0 && parsling_statement.outputs.count == 1) {
         // get type
@@ -2498,8 +2498,8 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__n
         // if inputs are correct parsing type
         if (COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0).category == COMPILER__pat__name && packing_type < structures.name_table.count) {
             // mark output variable
-            ARIZONA__bt is_valid_argument;
-            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), packing_type, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+            BASIC__BT is_valid_argument;
+            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), packing_type, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || variable_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
@@ -2518,15 +2518,15 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__n
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for increment packers
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__increment_packers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__increment_packers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is a packer
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__pack_increment], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 1) {
         // get type
@@ -2535,16 +2535,16 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__i
         // if outputs are correct parsing type
         if (COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).category == COMPILER__pat__name && COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1).category == COMPILER__pat__name && COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0).category == COMPILER__pat__name && packing_type < structures.name_table.count) {
             // mark variables
-            ARIZONA__bt is_valid_argument;
-            COMPILER__accountling_variable_argument increment_start_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+            BASIC__BT is_valid_argument;
+            COMPILER__accountling_variable_argument increment_start_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || increment_start_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
-            COMPILER__accountling_variable_argument increment_by_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+            COMPILER__accountling_variable_argument increment_by_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || increment_by_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
-            COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), packing_type, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+            COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), packing_type, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
@@ -2565,23 +2565,23 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__i
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for scope jumping
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__jumping(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__jumping(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is a top jump
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__jump__top], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 0) {
         // if inputs are correct parsing type
         if (COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).category == COMPILER__pat__name && COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1).category == COMPILER__pat__offset) {
             // check input variable type
             // get index
-            ARIZONA__bt is_valid_argument;
-            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+            BASIC__BT is_valid_argument;
+            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || variable_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
@@ -2611,8 +2611,8 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__j
         if (COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).category == COMPILER__pat__name && COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1).category == COMPILER__pat__offset) {
             // check input variable type
             // get index
-            ARIZONA__bt is_valid_argument;
-            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+            BASIC__BT is_valid_argument;
+            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || variable_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
@@ -2641,8 +2641,8 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__j
         if (COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).category == COMPILER__pat__name && COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1).category == COMPILER__pat__offset) {
             // check input variable type
             // get index
-            ARIZONA__bt is_valid_argument;
-            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+            BASIC__BT is_valid_argument;
+            COMPILER__accountling_variable_argument variable_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || variable_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
@@ -2669,39 +2669,39 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__j
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for checking
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__data_checking(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__data_checking(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is an integer within range
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__integer__within_range], parsling_statement.name.name) && parsling_statement.inputs.count == 3 && parsling_statement.outputs.count == 2) {
         // if io names are correct parsing type
         if (COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0).category == COMPILER__pat__name && COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1).category == COMPILER__pat__name && COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 2).category == COMPILER__pat__name && COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0).category == COMPILER__pat__name && COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 1).category == COMPILER__pat__name) {
             // check input variable types
             // get index
-            ARIZONA__bt is_valid_argument;
-            COMPILER__accountling_variable_argument lower_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+            BASIC__BT is_valid_argument;
+            COMPILER__accountling_variable_argument lower_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || lower_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
-            COMPILER__accountling_variable_argument checking_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+            COMPILER__accountling_variable_argument checking_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || checking_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
-            COMPILER__accountling_variable_argument higher_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 2), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+            COMPILER__accountling_variable_argument higher_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 2), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || higher_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
-            COMPILER__accountling_variable_argument result_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+            COMPILER__accountling_variable_argument result_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || result_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
-            COMPILER__accountling_variable_argument inverted_result_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+            COMPILER__accountling_variable_argument inverted_result_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || inverted_result_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
@@ -2724,28 +2724,28 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__d
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for integer operations
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__integer_operations(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__integer_operations(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if has valid argument counts
     if (parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 1 && (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__integer__add], parsling_statement.name.name) || COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__integer__subtract], parsling_statement.name.name) || COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__integer__multiply], parsling_statement.name.name) || COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__integer__divide], parsling_statement.name.name) || COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__integer__modulous], parsling_statement.name.name))) {
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || first_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || second_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -2808,29 +2808,29 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__i
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for bit operations
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__bit_operations(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
-    ARIZONA__bt is_valid_argument;
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__bit_operations(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+    BASIC__BT is_valid_argument;
 
     // if is an or
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__bits__or], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 1) {
         // get variables
-        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || first_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || second_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -2846,11 +2846,11 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__b
     // if is an invert
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__bits__invert], parsling_statement.name.name) && parsling_statement.inputs.count == 1 && parsling_statement.outputs.count == 1) {
         // get variables
-        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || first_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -2865,15 +2865,15 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__b
     // if is an and
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__bits__and], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 1) {
         // get variables
-        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || first_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || second_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -2889,15 +2889,15 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__b
     // if is a xor
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__bits__xor], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 1) {
         // get variables
-        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || first_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || second_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -2913,15 +2913,15 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__b
     // if is shift higher
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__bits__shift_higher], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 1) {
         // get variables
-        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || first_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || second_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -2937,15 +2937,15 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__b
     // if is a shift lower
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__bits__shift_lower], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 1) {
         // get variables
-        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || first_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || second_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -2961,19 +2961,19 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__b
     // if is an overwrite
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__bits__overwrite], parsling_statement.name.name) && parsling_statement.inputs.count == 3 && parsling_statement.outputs.count == 1) {
         // get variables
-        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument first_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || first_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument second_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || second_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument third_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 2), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument third_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 2), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || third_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -2994,24 +2994,24 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__b
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for buffer requesting and returning
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__buffer_acquisition(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__buffer_acquisition(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is buffer request
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__buffer__request], parsling_statement.name.name) && parsling_statement.inputs.count == 1 && parsling_statement.outputs.count == 1) {
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument input_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument input_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || input_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3027,8 +3027,8 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__b
     // if is buffer return
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__buffer__return], parsling_statement.name.name) && parsling_statement.inputs.count == 1 && parsling_statement.outputs.count == 0) {
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument input_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument input_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || input_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3047,32 +3047,32 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__b
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for cell address movers
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__cell_address_movers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__cell_address_movers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is address to cell
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__buffer__address_to_cell], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 2) {
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument address_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument address_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || address_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument byte_count_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument byte_count_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || byte_count_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument cell_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument cell_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || cell_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument advancement_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument advancement_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || advancement_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3090,20 +3090,20 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__c
     // if is cell to address
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__buffer__cell_to_address], parsling_statement.name.name) && parsling_statement.inputs.count == 3 && parsling_statement.outputs.count == 1) {
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument cell_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument cell_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || cell_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument byte_count_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument byte_count_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || byte_count_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument address_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 2), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument address_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 2), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || address_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument advancement_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument advancement_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || advancement_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3125,24 +3125,24 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__c
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for file buffer movers
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__file_buffer_movers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__file_buffer_movers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is file to buffer
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__buffer__file_to_buffer], parsling_statement.name.name) && parsling_statement.inputs.count == 1 && parsling_statement.outputs.count == 1) {
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument file_path_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument file_path_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || file_path_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || buffer_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3158,12 +3158,12 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__f
     // if is buffer to file
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__buffer__buffer_to_file], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 0) {
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || buffer_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument file_path_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument file_path_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || file_path_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3179,8 +3179,8 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__f
     // if is delete file
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__buffer__delete_file], parsling_statement.name.name) && parsling_statement.inputs.count == 1 && parsling_statement.outputs.count == 0) {
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument file_path_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument file_path_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || file_path_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3195,12 +3195,12 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__f
     // if is buffer copy low to high
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__buffer__copy__low_to_high], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 0) {
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument first_buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument first_buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || first_buffer_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument second_buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument second_buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || second_buffer_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3216,12 +3216,12 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__f
     // if is buffer copy high to low
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__buffer__copy__high_to_low], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 0) {
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument first_buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument first_buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || first_buffer_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument second_buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument second_buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || second_buffer_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3241,15 +3241,15 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__f
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for structure buffer movers
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__structure_buffer_movers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__structure_buffer_movers(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is structure size
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__structure__structure_byte_size], parsling_statement.name.name) && parsling_statement.inputs.count == 1 && parsling_statement.outputs.count == 1) {
         // get argument for structure type
@@ -3259,12 +3259,12 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__s
         }
         
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument structure_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__account__functions__get_variable_by_variable_argument((*accountling_function).variables, structure_type).type, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument structure_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__account__functions__get_variable_by_variable_argument((*accountling_function).variables, structure_type).type, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || structure_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument size_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument size_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || size_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3286,16 +3286,16 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__s
         }
 
         // get variables
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument structure_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__account__functions__get_variable_by_variable_argument((*accountling_function).variables, structure_type).type, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument structure_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__account__functions__get_variable_by_variable_argument((*accountling_function).variables, structure_type).type, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || structure_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || buffer_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument advancement_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument advancement_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || advancement_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3317,12 +3317,12 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__s
         // validate type
         if (COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0).category == COMPILER__pat__name && structure_type < structures.name_table.count) {
             // get variables
-            ARIZONA__bt is_valid_argument;
-            COMPILER__accountling_variable_argument buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+            BASIC__BT is_valid_argument;
+            COMPILER__accountling_variable_argument buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || buffer_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
-            COMPILER__accountling_variable_argument structure_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), structure_type, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+            COMPILER__accountling_variable_argument structure_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), structure_type, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
             if (COMPILER__check__error_occured(error) || structure_argument.type >= COMPILER__avat__COUNT) {
                 goto failure;
             }
@@ -3343,37 +3343,37 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__s
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for compiler functions
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__compiler_assorted(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__compiler_assorted(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is a compiler call
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__compiler__compile], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 3) {
         // check input variable type
         // get index
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument code_buffers_buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument code_buffers_buffer_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || code_buffers_buffer_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument settings_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_compiler__settings, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument settings_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_compiler__settings, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || settings_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument anvil_code_output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument anvil_code_output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || anvil_code_output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument debug_information_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 1), COMPILER__ptt__dragon_compiler__debug_information, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument debug_information_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 1), COMPILER__ptt__dragon_compiler__debug_information, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || debug_information_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument error_information_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 2), COMPILER__ptt__dragon_compiler__error, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument error_information_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 2), COMPILER__ptt__dragon_compiler__error, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || error_information_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3395,25 +3395,25 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__c
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for context functions
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__context_assorted(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__context_assorted(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is a context install program call
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__context__install_program], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 0) {
         // check input variable type
         // get index
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument context_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument context_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || context_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument program_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument program_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || program_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3429,12 +3429,12 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__c
     } else if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__context__run], parsling_statement.name.name) && parsling_statement.inputs.count == 2 && parsling_statement.outputs.count == 0) {
         // check input variable type
         // get index
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument context_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument context_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || context_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument instruction_count_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument instruction_count_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 1), COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || instruction_count_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3460,21 +3460,21 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__c
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for time
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__time_functions(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__time_functions(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is a time function
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__time__now], parsling_statement.name.name) && parsling_statement.inputs.count == 0 && parsling_statement.outputs.count == 1) {
         // check input variable type
         // get index
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_time, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument output_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_time, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || output_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3492,29 +3492,29 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__t
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // check for allocation related functions
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__allocation_related_functions(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__allocation_related_functions(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     // if is a find allocation function
     if (COMPILER__check__namespace_against_c_string(COMPILER__global__predefined_function_call_names[COMPILER__pfcnt__buffer__find_allocation], parsling_statement.name.name) && parsling_statement.inputs.count == 1 && parsling_statement.outputs.count == 2) {
         // get parameters
         // get index
-        ARIZONA__bt is_valid_argument;
-        COMPILER__accountling_variable_argument source_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+        BASIC__BT is_valid_argument;
+        COMPILER__accountling_variable_argument source_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, 0), COMPILER__ptt__dragon_buffer, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || source_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument was_found_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument was_found_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 0), COMPILER__ptt__dragon_cell, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || was_found_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
-        COMPILER__accountling_variable_argument found_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+        COMPILER__accountling_variable_argument found_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, 1), COMPILER__ptt__dragon_buffer, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error) || found_argument.type >= COMPILER__avat__COUNT) {
             goto failure;
         }
@@ -3534,16 +3534,16 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__a
 
     // not a match
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     // match!
     match:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 
 // check for user defined function calls
-ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__user_defined_function_calls(COMPILER__accountling_structures structures, COMPILER__accountling_function_headers function_headers, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
+BASIC__BT COMPILER__account__functions__check_and_get_statement_translation__user_defined_function_calls(COMPILER__accountling_structures structures, COMPILER__accountling_function_headers function_headers, COMPILER__accountling_function* accountling_function, COMPILER__parsling_statement parsling_statement, COMPILER__accountling_statement* accountling_statement, COMPILER__error* error) {
     COMPILER__function_header_index match_count = 0;
     COMPILER__function_header_index match_index = -1;
 
@@ -3557,12 +3557,12 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__u
             // check inputs
             for (COMPILER__argument_index io_index = 0; io_index < parsling_statement.inputs.count; io_index++) {
                 // check input
-                ARIZONA__bt is_valid_argument;
-                COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, io_index), ((COMPILER__structure_index*)header.input_types.list.buffer.start)[io_index] - COMPILER__aat__COUNT, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+                BASIC__BT is_valid_argument;
+                COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, io_index), ((COMPILER__structure_index*)header.input_types.list.buffer.start)[io_index] - COMPILER__aat__COUNT, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
                 if (COMPILER__check__error_occured(error)) {
                     goto failure;
                 }
-                if (is_valid_argument == ARIZONA__bt__false) {
+                if (is_valid_argument == BASIC__BT__False) {
                     // not a match
                     // go to next header
                     goto next_header;
@@ -3571,12 +3571,12 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__u
             // check outputs
             for (COMPILER__argument_index io_index = 0; io_index < parsling_statement.outputs.count; io_index++) {
                 // check output
-                ARIZONA__bt is_valid_argument;
-                COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, io_index), ((COMPILER__structure_index*)header.output_types.list.buffer.start)[io_index] - COMPILER__aat__COUNT, COMPILER__asvt__output, ARIZONA__bt__false, &is_valid_argument, error);
+                BASIC__BT is_valid_argument;
+                COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, io_index), ((COMPILER__structure_index*)header.output_types.list.buffer.start)[io_index] - COMPILER__aat__COUNT, COMPILER__asvt__output, BASIC__BT__False, &is_valid_argument, error);
                 if (COMPILER__check__error_occured(error)) {
                     goto failure;
                 }
-                if (is_valid_argument == ARIZONA__bt__false) {
+                if (is_valid_argument == BASIC__BT__False) {
                     // not a match
                     // go to next header
                     goto next_header;
@@ -3616,8 +3616,8 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__u
     (*accountling_statement).function_call__outputs = COMPILER__open__counted_list_with_error(sizeof(COMPILER__accountling_variable_argument) * parsling_statement.outputs.count, error);
     for (COMPILER__argument_index io_index = 0; io_index < parsling_statement.inputs.count; io_index++) {
         // append variable
-        ARIZONA__bt is_valid_argument;
-        COMPILER__append__accountling_variable_argument(&(*accountling_statement).function_call__inputs.list, COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, io_index), ((COMPILER__structure_index*)((COMPILER__accountling_function_header*)function_headers.category[COMPILER__afht__user_defined].list.buffer.start)[match_index].input_types.list.buffer.start)[io_index] - COMPILER__aat__COUNT, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error), error);
+        BASIC__BT is_valid_argument;
+        COMPILER__append__accountling_variable_argument(&(*accountling_statement).function_call__inputs.list, COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.inputs, io_index), ((COMPILER__structure_index*)((COMPILER__accountling_function_header*)function_headers.category[COMPILER__afht__user_defined].list.buffer.start)[match_index].input_types.list.buffer.start)[io_index] - COMPILER__aat__COUNT, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error), error);
         if (COMPILER__check__error_occured(error)) {
             goto failure;
         }
@@ -3625,8 +3625,8 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__u
     }
     for (COMPILER__argument_index io_index = 0; io_index < parsling_statement.outputs.count; io_index++) {
         // append variable
-        ARIZONA__bt is_valid_argument;
-        COMPILER__append__accountling_variable_argument(&(*accountling_statement).function_call__outputs.list, COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, io_index), ((COMPILER__structure_index*)((COMPILER__accountling_function_header*)function_headers.category[COMPILER__afht__user_defined].list.buffer.start)[match_index].output_types.list.buffer.start)[io_index] - COMPILER__aat__COUNT, COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error), error);
+        BASIC__BT is_valid_argument;
+        COMPILER__append__accountling_variable_argument(&(*accountling_statement).function_call__outputs.list, COMPILER__account__functions__mark_variable(structures, accountling_function, COMPILER__get__parsling_argument_by_index(parsling_statement.outputs, io_index), ((COMPILER__structure_index*)((COMPILER__accountling_function_header*)function_headers.category[COMPILER__afht__user_defined].list.buffer.start)[match_index].output_types.list.buffer.start)[io_index] - COMPILER__aat__COUNT, COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error), error);
         if (COMPILER__check__error_occured(error)) {
             goto failure;
         }
@@ -3637,17 +3637,17 @@ ARIZONA__bt COMPILER__account__functions__check_and_get_statement_translation__u
     goto success;
 
     failure:
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 
     success:
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // get all statements & variables
 void COMPILER__account__functions__function_sequential_information__one_scope(COMPILER__accountling_structures structures, COMPILER__accountling_function_headers function_headers, COMPILER__accountling_function* accountling_function, COMPILER__accountling_scope* accountling_scope, COMPILER__parsling_statement parsling_source_statement, COMPILER__error* error) {
     // translate all statements
     // setup current statement
-    ARIZONA__current current_statement = ARIZONA__calculate__current_from_list_filled_index(&parsling_source_statement.subscope.statements.list);
+    BASIC__Current current_statement = BASIC__Calculate__CurrentFromListFilledIndex(&parsling_source_statement.subscope.statements.list);
 
     // setup statements
     (*accountling_scope).statements = COMPILER__open__counted_list_with_error(sizeof(COMPILER__accountling_statement) * 32, error);
@@ -3657,13 +3657,13 @@ void COMPILER__account__functions__function_sequential_information__one_scope(CO
 
     // get condition
     // if scope is not master scope
-    if (COMPILER__check__empty_namespace(parsling_source_statement.name.name) == ARIZONA__bt__false) {
-        ARIZONA__bt is_valid_argument;
-        (*accountling_scope).condition = COMPILER__account__functions__mark_variable(structures, accountling_function, parsling_source_statement.subscope_flag_name, COMPILER__ptt__dragon_cell, COMPILER__asvt__input, ARIZONA__bt__false, &is_valid_argument, error);
+    if (COMPILER__check__empty_namespace(parsling_source_statement.name.name) == BASIC__BT__False) {
+        BASIC__BT is_valid_argument;
+        (*accountling_scope).condition = COMPILER__account__functions__mark_variable(structures, accountling_function, parsling_source_statement.subscope_flag_name, COMPILER__ptt__dragon_cell, COMPILER__asvt__input, BASIC__BT__False, &is_valid_argument, error);
         if (COMPILER__check__error_occured(error)) {
             return;
         }
-        if (is_valid_argument == ARIZONA__bt__false) {
+        if (is_valid_argument == BASIC__BT__False) {
             // set error
             *error = COMPILER__open__error("Accounting Error: A scope condition variable does not exist or is of the wrong type.", COMPILER__get__namespace_lexling_location(parsling_source_statement.subscope_flag_name.name));
 
@@ -3675,7 +3675,7 @@ void COMPILER__account__functions__function_sequential_information__one_scope(CO
     // otherwise, a master scope requires a manual condition
     } else {
         // setup name
-        COMPILER__namespace temp_search_name = COMPILER__open__namespace_from_single_lexling(COMPILER__create__lexling(COMPILER__lt__name, ARIZONA__open__buffer_from_string((u8*)(COMPILER__define__master_namespace ".always"), ARIZONA__bt__false, ARIZONA__bt__false), COMPILER__create_null__character_location()), error);
+        COMPILER__namespace temp_search_name = COMPILER__open__namespace_from_single_lexling(COMPILER__create__lexling(COMPILER__lt__name, BASIC__Open__BufferFromString((u8*)(COMPILER__define__master_namespace ".always"), BASIC__BT__False, BASIC__BT__False), COMPILER__create_null__character_location()), error);
         if (COMPILER__check__error_occured(error)) {
             return;
         }
@@ -3690,7 +3690,7 @@ void COMPILER__account__functions__function_sequential_information__one_scope(CO
     }
 
     // for each statement
-    while (ARIZONA__check__current_within_range(current_statement)) {
+    while (BASIC__Check__CurrentWithinRange(current_statement)) {
         // get parsling statement
         COMPILER__parsling_statement parsling_statement = *(COMPILER__parsling_statement*)current_statement.start;
 
@@ -3931,7 +3931,7 @@ void COMPILER__account__functions__function_sequential_information__one_scope(CO
 }
 
 // search for a variable in a function variable list
-COMPILER__variable_index COMPILER__account__functions__function_io_variables__get_argument_index(ARIZONA__counted_list variable_arguments, COMPILER__accountling_variable_argument argument) {
+COMPILER__variable_index COMPILER__account__functions__function_io_variables__get_argument_index(BASIC__CountedList variable_arguments, COMPILER__accountling_variable_argument argument) {
     // search each argument
     for (COMPILER__variable_index index = 0; index < variable_arguments.count; index++) {
         // check for match
@@ -3947,7 +3947,7 @@ COMPILER__variable_index COMPILER__account__functions__function_io_variables__ge
 
 // get function arguments
 void COMPILER__account__functions__function_io_variables(COMPILER__accountling_structures structures, COMPILER__accountling_function* accountling_function, COMPILER__parsling_function parsling_function, COMPILER__error* error) {
-    ARIZONA__bt is_valid_argument;
+    BASIC__BT is_valid_argument;
 
     // setup variable lists
     (*accountling_function).function_inputs = COMPILER__open__counted_list_with_error(sizeof(COMPILER__accountling_variable_argument) * parsling_function.header.inputs.count, error);
@@ -3966,10 +3966,10 @@ void COMPILER__account__functions__function_io_variables(COMPILER__accountling_s
         COMPILER__parsling_argument parsling_argument = COMPILER__get__parsling_argument_by_index(parsling_function.header.inputs, io_index);
 
         // check if variable exists
-        COMPILER__accountling_variable_argument accountling_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, parsling_argument, COMPILER__find__accountling_structure_name_index(structures.name_table, parsling_argument.type), COMPILER__asvt__output, ARIZONA__bt__false, &is_valid_argument, error);
-        if (accountling_argument.index >= COMPILER__avat__COUNT && is_valid_argument == ARIZONA__bt__true) {
+        COMPILER__accountling_variable_argument accountling_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, parsling_argument, COMPILER__find__accountling_structure_name_index(structures.name_table, parsling_argument.type), COMPILER__asvt__output, BASIC__BT__False, &is_valid_argument, error);
+        if (accountling_argument.index >= COMPILER__avat__COUNT && is_valid_argument == BASIC__BT__True) {
             // declare variable
-            accountling_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, parsling_argument, COMPILER__find__accountling_structure_name_index(structures.name_table, parsling_argument.type), COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+            accountling_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, parsling_argument, COMPILER__find__accountling_structure_name_index(structures.name_table, parsling_argument.type), COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
 
             // append variable
             COMPILER__append__accountling_variable_argument(&(*accountling_function).function_inputs.list, accountling_argument, error);
@@ -3992,10 +3992,10 @@ void COMPILER__account__functions__function_io_variables(COMPILER__accountling_s
         COMPILER__parsling_argument parsling_argument = COMPILER__get__parsling_argument_by_index(parsling_function.header.outputs, io_index);
 
         // check if variable exists
-        COMPILER__accountling_variable_argument accountling_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, parsling_argument, COMPILER__find__accountling_structure_name_index(structures.name_table, parsling_argument.type), COMPILER__asvt__output, ARIZONA__bt__false, &is_valid_argument, error);
-        if (COMPILER__account__functions__function_io_variables__get_argument_index((*accountling_function).function_outputs, accountling_argument) >= (*accountling_function).function_outputs.count && is_valid_argument == ARIZONA__bt__true) {
+        COMPILER__accountling_variable_argument accountling_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, parsling_argument, COMPILER__find__accountling_structure_name_index(structures.name_table, parsling_argument.type), COMPILER__asvt__output, BASIC__BT__False, &is_valid_argument, error);
+        if (COMPILER__account__functions__function_io_variables__get_argument_index((*accountling_function).function_outputs, accountling_argument) >= (*accountling_function).function_outputs.count && is_valid_argument == BASIC__BT__True) {
             // declare variable
-            accountling_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, parsling_argument, COMPILER__find__accountling_structure_name_index(structures.name_table, parsling_argument.type), COMPILER__asvt__output, ARIZONA__bt__true, &is_valid_argument, error);
+            accountling_argument = COMPILER__account__functions__mark_variable(structures, accountling_function, parsling_argument, COMPILER__find__accountling_structure_name_index(structures.name_table, parsling_argument.type), COMPILER__asvt__output, BASIC__BT__True, &is_valid_argument, error);
 
             // append variable
             COMPILER__append__accountling_variable_argument(&(*accountling_function).function_outputs.list, accountling_argument, error);
@@ -4019,15 +4019,15 @@ void COMPILER__account__functions__predefined_variables(COMPILER__accountling_st
     COMPILER__accountling_variable variable;
 
     // setup current
-    ARIZONA__current current_blueprintling = ARIZONA__create__buffer((ARIZONA__address)COMPILER__global__predefined_variables, (ARIZONA__address)(COMPILER__global__predefined_variables + sizeof(COMPILER__global__predefined_variables) - 1));
+    BASIC__Current current_blueprintling = BASIC__Create__Buffer((BASIC__Address)COMPILER__global__predefined_variables, (BASIC__Address)(COMPILER__global__predefined_variables + sizeof(COMPILER__global__predefined_variables) - 1));
 
     // loop until end of blueprint
-    while (ARIZONA__check__current_within_range(current_blueprintling) && COMPILER__read__blueprintling(&current_blueprintling) == COMPILER__abt__define_type) {
+    while (BASIC__Check__CurrentWithinRange(current_blueprintling) && COMPILER__read__blueprintling(&current_blueprintling) == COMPILER__abt__define_type) {
         // skip past define type marker
         COMPILER__next__blueprintling(&current_blueprintling);
 
         // read predefined variable name
-        variable.name = COMPILER__create__lexling(COMPILER__lt__name, ARIZONA__open__buffer_from_string((u8*)COMPILER__global__predefined_variable_names[(COMPILER__index)COMPILER__read_and_next__blueprintling(&current_blueprintling)], ARIZONA__bt__false, ARIZONA__bt__false), COMPILER__create_null__character_location());
+        variable.name = COMPILER__create__lexling(COMPILER__lt__name, BASIC__Open__BufferFromString((u8*)COMPILER__global__predefined_variable_names[(COMPILER__index)COMPILER__read_and_next__blueprintling(&current_blueprintling)], BASIC__BT__False, BASIC__BT__False), COMPILER__create_null__character_location());
 
         // read type
         variable.type = (COMPILER__variable_type_index)COMPILER__read_and_next__blueprintling(&current_blueprintling);
@@ -4058,10 +4058,10 @@ COMPILER__accountling_functions COMPILER__account__functions__user_defined_funct
     functions.bodies = COMPILER__open__counted_list_with_error(sizeof(COMPILER__accountling_function) * functions.headers.category[COMPILER__afht__user_defined].count, error);
 
     // account each function
-    ARIZONA__current current_parsling_function = ARIZONA__calculate__current_from_list_filled_index(&parsling_program.functions.list);
+    BASIC__Current current_parsling_function = BASIC__Calculate__CurrentFromListFilledIndex(&parsling_program.functions.list);
 
     // for each function
-    while (ARIZONA__check__current_within_range(current_parsling_function)) {
+    while (BASIC__Check__CurrentWithinRange(current_parsling_function)) {
         // get function
         COMPILER__parsling_function parsling_function = *(COMPILER__parsling_function*)current_parsling_function.start;
 
@@ -4092,7 +4092,7 @@ COMPILER__accountling_functions COMPILER__account__functions__user_defined_funct
             COMPILER__account__functions__get_function_level_data(&accountling_function, parsling_function.scope.subscope, error);
             if (COMPILER__check__error_occured(error)) {
                 // close data
-                ARIZONA__close__counted_list(accountling_function.offsets);
+                BASIC__Close__CountedList(accountling_function.offsets);
                 COMPILER__close__accountling_scope_headers(accountling_function.scope_headers, error);
                 
                 return functions;
@@ -4102,7 +4102,7 @@ COMPILER__accountling_functions COMPILER__account__functions__user_defined_funct
             accountling_function.variables = COMPILER__open__variables(error);
             if (COMPILER__check__error_occured(error)) {
                 // close prior data
-                ARIZONA__close__counted_list(accountling_function.offsets);
+                BASIC__Close__CountedList(accountling_function.offsets);
                 COMPILER__close__accountling_scope_headers(accountling_function.scope_headers, error);
                 COMPILER__close__accountling_variables(accountling_function.variables);
 
@@ -4110,10 +4110,10 @@ COMPILER__accountling_functions COMPILER__account__functions__user_defined_funct
             }
 
             // open strings
-            accountling_function.strings = COMPILER__open__counted_list_with_error(sizeof(ARIZONA__buffer) * 16, error);
+            accountling_function.strings = COMPILER__open__counted_list_with_error(sizeof(BASIC__Buffer) * 16, error);
             if (COMPILER__check__error_occured(error)) {
                 // close prior data
-                ARIZONA__close__counted_list(accountling_function.offsets);
+                BASIC__Close__CountedList(accountling_function.offsets);
                 COMPILER__close__accountling_scope_headers(accountling_function.scope_headers, error);
                 COMPILER__close__accountling_variables(accountling_function.variables);
 
@@ -4124,12 +4124,12 @@ COMPILER__accountling_functions COMPILER__account__functions__user_defined_funct
             COMPILER__account__functions__function_io_variables(structures, &accountling_function, parsling_function, error);
             if (COMPILER__check__error_occured(error)) {
                 // close prior data
-                ARIZONA__close__counted_list(accountling_function.offsets);
+                BASIC__Close__CountedList(accountling_function.offsets);
                 COMPILER__close__accountling_strings(accountling_function.strings);
                 COMPILER__close__accountling_scope_headers(accountling_function.scope_headers, error);
                 COMPILER__close__accountling_variables(accountling_function.variables);
-                ARIZONA__close__counted_list(accountling_function.function_inputs);
-                ARIZONA__close__counted_list(accountling_function.function_outputs);
+                BASIC__Close__CountedList(accountling_function.function_inputs);
+                BASIC__Close__CountedList(accountling_function.function_outputs);
 
                 return functions;
             }
@@ -4138,12 +4138,12 @@ COMPILER__accountling_functions COMPILER__account__functions__user_defined_funct
             COMPILER__account__functions__predefined_variables(structures, &accountling_function, error);
             if (COMPILER__check__error_occured(error)) {
                 // close prior data
-                ARIZONA__close__counted_list(accountling_function.offsets);
+                BASIC__Close__CountedList(accountling_function.offsets);
                 COMPILER__close__accountling_strings(accountling_function.strings);
                 COMPILER__close__accountling_scope_headers(accountling_function.scope_headers, error);
                 COMPILER__close__accountling_variables(accountling_function.variables);
-                ARIZONA__close__counted_list(accountling_function.function_inputs);
-                ARIZONA__close__counted_list(accountling_function.function_outputs);
+                BASIC__Close__CountedList(accountling_function.function_inputs);
+                BASIC__Close__CountedList(accountling_function.function_outputs);
 
                 return functions;
             }
@@ -4152,13 +4152,13 @@ COMPILER__accountling_functions COMPILER__account__functions__user_defined_funct
             COMPILER__account__functions__function_sequential_information__one_scope(structures, functions.headers, &accountling_function, &accountling_function.scope, parsling_function.scope, error);
             if (COMPILER__check__error_occured(error)) {
                 // close prior data
-                ARIZONA__close__counted_list(accountling_function.offsets);
+                BASIC__Close__CountedList(accountling_function.offsets);
                 COMPILER__close__accountling_strings(accountling_function.strings);
                 COMPILER__close__accountling_scope_headers(accountling_function.scope_headers, error);
                 COMPILER__close__accountling_scope(accountling_function.scope);
                 COMPILER__close__accountling_variables(accountling_function.variables);
-                ARIZONA__close__counted_list(accountling_function.function_inputs);
-                ARIZONA__close__counted_list(accountling_function.function_outputs);
+                BASIC__Close__CountedList(accountling_function.function_inputs);
+                BASIC__Close__CountedList(accountling_function.function_outputs);
 
                 return functions;
             }
@@ -4167,13 +4167,13 @@ COMPILER__accountling_functions COMPILER__account__functions__user_defined_funct
             COMPILER__append__accountling_function(&functions.bodies.list, accountling_function, error);
             if (COMPILER__check__error_occured(error)) {
                 // close prior data
-                ARIZONA__close__counted_list(accountling_function.offsets);
+                BASIC__Close__CountedList(accountling_function.offsets);
                 COMPILER__close__accountling_strings(accountling_function.strings);
                 COMPILER__close__accountling_scope_headers(accountling_function.scope_headers, error);
                 COMPILER__close__accountling_scope(accountling_function.scope);
                 COMPILER__close__accountling_variables(accountling_function.variables);
-                ARIZONA__close__counted_list(accountling_function.function_inputs);
-                ARIZONA__close__counted_list(accountling_function.function_outputs);
+                BASIC__Close__CountedList(accountling_function.function_inputs);
+                BASIC__Close__CountedList(accountling_function.function_outputs);
 
                 return functions;
             }
@@ -4229,7 +4229,7 @@ COMPILER__function_index COMPILER__find__entry_point(COMPILER__accountling_funct
         COMPILER__accountling_function_header header = ((COMPILER__accountling_function_header*)functions.headers.category[COMPILER__afht__user_defined].list.buffer.start)[index];
 
         // check header
-        if (COMPILER__check__identical_namespaces(header.name, searching_for) == ARIZONA__bt__true && header.input_types.count == 0 && header.output_types.count == 0) {
+        if (COMPILER__check__identical_namespaces(header.name, searching_for) == BASIC__BT__True && header.input_types.count == 0 && header.output_types.count == 0) {
             // match!
             COMPILER__close__parsling_namespace(searching_for);
             return index;
@@ -4268,24 +4268,24 @@ COMPILER__accountling_program COMPILER__account__program(COMPILER__parsling_prog
 }
 
 // print accountling structure
-void COMPILER__print__accountling_structure(COMPILER__accountling_structures accountling_structures, COMPILER__accountling_structure accountling_structure, COMPILER__structure_index index, ARIZONA__tab_count tab_depth) {
+void COMPILER__print__accountling_structure(COMPILER__accountling_structures accountling_structures, COMPILER__accountling_structure accountling_structure, COMPILER__structure_index index, BASIC__TabCount tab_depth) {
     // print header
-    ARIZONA__print__tabs(tab_depth);
+    BASIC__Print__Tabs(tab_depth);
     printf("[ ID: %lu, Cell Count: %lu ] Structure '!", index, accountling_structure.cell_count);
     COMPILER__print__namespace(accountling_structure.name);
     printf("'\n");
 
     // print members
     // setup current
-    ARIZONA__current current_member = ARIZONA__calculate__current_from_list_filled_index(&accountling_structure.members.list);
+    BASIC__Current current_member = BASIC__Calculate__CurrentFromListFilledIndex(&accountling_structure.members.list);
 
     // for each member
-    while (ARIZONA__check__current_within_range(current_member)) {
+    while (BASIC__Check__CurrentWithinRange(current_member)) {
         // get member
         COMPILER__accountling_structure_member member = *(COMPILER__accountling_structure_member*)current_member.start;
 
         // print header
-        ARIZONA__print__tabs(tab_depth + 1);
+        BASIC__Print__Tabs(tab_depth + 1);
 
         // print index, member name and member type
         COMPILER__print__namespace(member.name);
@@ -4305,22 +4305,22 @@ void COMPILER__print__accountling_structure(COMPILER__accountling_structures acc
 }
 
 // print accountling structures
-void COMPILER__print__accountling_structures(COMPILER__accountling_structures structures, ARIZONA__tab_count tab_depth) {
+void COMPILER__print__accountling_structures(COMPILER__accountling_structures structures, BASIC__TabCount tab_depth) {
     // print header
-    ARIZONA__print__tabs(tab_depth);
+    BASIC__Print__Tabs(tab_depth);
     printf("Structure Name Table (%lu):\n", structures.name_table.count);
 
     // print name table
     // setup current
-    ARIZONA__current current_name = ARIZONA__calculate__current_from_list_filled_index(&structures.name_table.list);
+    BASIC__Current current_name = BASIC__Calculate__CurrentFromListFilledIndex(&structures.name_table.list);
 
     // for each name
-    while (ARIZONA__check__current_within_range(current_name)) {
+    while (BASIC__Check__CurrentWithinRange(current_name)) {
         // get name
         COMPILER__namespace name = *(COMPILER__namespace*)current_name.start;
 
         // print name
-        ARIZONA__print__tabs(tab_depth + 1);
+        BASIC__Print__Tabs(tab_depth + 1);
         printf("!");
         COMPILER__print__namespace(name);
         printf("\n");
@@ -4330,16 +4330,16 @@ void COMPILER__print__accountling_structures(COMPILER__accountling_structures st
     }
 
     // print header
-    ARIZONA__print__tabs(tab_depth);
+    BASIC__Print__Tabs(tab_depth);
     printf("Structures (%lu):\n", structures.data_table.count);
 
     // print all structures
     // setup current
-    ARIZONA__current current_structure = ARIZONA__calculate__current_from_list_filled_index(&structures.data_table.list);
+    BASIC__Current current_structure = BASIC__Calculate__CurrentFromListFilledIndex(&structures.data_table.list);
     COMPILER__structure_index structure_ID = 0;
 
     // for each structure
-    while (ARIZONA__check__current_within_range(current_structure)) {
+    while (BASIC__Check__CurrentWithinRange(current_structure)) {
         // get structure
         COMPILER__accountling_structure accountling_structure = *(COMPILER__accountling_structure*)current_structure.start;
 
@@ -4355,15 +4355,15 @@ void COMPILER__print__accountling_structures(COMPILER__accountling_structures st
 }
 
 // print accountling function header arguments
-void COMPILER__print__accountling_function_header_arguments(ARIZONA__counted_list arguments) {
+void COMPILER__print__accountling_function_header_arguments(BASIC__CountedList arguments) {
     // print start of arguments
     printf("(");
 
     // setup current
-    ARIZONA__current current_structure_index = ARIZONA__calculate__current_from_list_filled_index(&arguments.list);
+    BASIC__Current current_structure_index = BASIC__Calculate__CurrentFromListFilledIndex(&arguments.list);
 
     // for each structure index
-    while (ARIZONA__check__current_within_range(current_structure_index)) {
+    while (BASIC__Check__CurrentWithinRange(current_structure_index)) {
         // get structure index
         COMPILER__structure_index structure_index = *(COMPILER__structure_index*)current_structure_index.start;
 
@@ -4407,22 +4407,22 @@ void COMPILER__print__accountling_function_header(COMPILER__accountling_function
 // print an accountling variable argument
 void COMPILER__print__accountling_variable_argument(COMPILER__accountling_variable_argument argument) {
     // print data
-    printf("[ list_ID: %lu, index: %lu ]", (ARIZONA__u64)argument.type, (ARIZONA__u64)argument.index);
+    printf("[ list_ID: %lu, index: %lu ]", (BASIC__U64)argument.type, (BASIC__U64)argument.index);
 
     return;
 }
 
 // print an accounting variable
-void COMPILER__print__accountling_variable(COMPILER__accountling_function function, COMPILER__accountling_structures structures, COMPILER__accountling_variable variable, COMPILER__variable_member_index* member_index, ARIZONA__bt is_in_member_list, COMPILER__variable_index master_variable_index, ARIZONA__tab_count tab_depth) {
+void COMPILER__print__accountling_variable(COMPILER__accountling_function function, COMPILER__accountling_structures structures, COMPILER__accountling_variable variable, COMPILER__variable_member_index* member_index, BASIC__BT is_in_member_list, COMPILER__variable_index master_variable_index, BASIC__TabCount tab_depth) {
     // print variable data
-    ARIZONA__print__tabs(tab_depth);
-    if (is_in_member_list == ARIZONA__bt__true) {
+    BASIC__Print__Tabs(tab_depth);
+    if (is_in_member_list == BASIC__BT__True) {
         printf("[ member_index: %lu ] ", (*member_index));
         (*member_index)++;
     }
     printf("[ master_index: %lu, type: %lu, name: '", master_variable_index, variable.type);
-    ARIZONA__print__buffer(variable.name.value);
-    printf("', cells: [ %lu->%lu ], member_range: [ %lu->%lu ]]\n", (ARIZONA__u64)variable.cells.start, (ARIZONA__u64)variable.cells.end, variable.members.start, variable.members.end);
+    BASIC__Print__Buffer(variable.name.value);
+    printf("', cells: [ %lu->%lu ], member_range: [ %lu->%lu ]]\n", (BASIC__U64)variable.cells.start, (BASIC__U64)variable.cells.end, variable.members.start, variable.members.end);
 
     // print all members
     if (variable.members.start != (COMPILER__variable_member_index)-1) {
@@ -4433,7 +4433,7 @@ void COMPILER__print__accountling_variable(COMPILER__accountling_function functi
             // only print if variable is not end node
             if (member_variable.type < structures.data_table.count) {
                 // print member
-                COMPILER__print__accountling_variable(function, structures, member_variable, member_index, ARIZONA__bt__true, master_variable_index, tab_depth + 1);
+                COMPILER__print__accountling_variable(function, structures, member_variable, member_index, BASIC__BT__True, master_variable_index, tab_depth + 1);
             }
         }
     }
@@ -4442,14 +4442,14 @@ void COMPILER__print__accountling_variable(COMPILER__accountling_function functi
 }
 
 // print an accountling scope
-void COMPILER__print__accountling_scope(COMPILER__accountling_scope statements, ARIZONA__tab_count tab_depth) {
+void COMPILER__print__accountling_scope(COMPILER__accountling_scope statements, BASIC__TabCount tab_depth) {
     // print each statement
     for (COMPILER__statement_index statement_index = 0; statement_index < statements.statements.count; statement_index++) {
         // get statement
         COMPILER__accountling_statement statement = ((COMPILER__accountling_statement*)statements.statements.list.buffer.start)[statement_index];
 
         // print statement start
-        ARIZONA__print__tabs(tab_depth + 1);
+        BASIC__Print__Tabs(tab_depth + 1);
 
         // print statement data based on type
         if (statement.statement_type == COMPILER__ast__predefined__set__cell) {
@@ -4499,7 +4499,7 @@ void COMPILER__print__accountling_scope(COMPILER__accountling_scope statements, 
                 COMPILER__print__accountling_scope(statement.scope_data, tab_depth + 1);
             }
         } else {
-            printf("[ Internal Issue: Debug info not implemented for statement type '%lu' ]\n", (ARIZONA__u64)statement.statement_type);
+            printf("[ Internal Issue: Debug info not implemented for statement type '%lu' ]\n", (BASIC__U64)statement.statement_type);
         }
     }
 
@@ -4507,29 +4507,29 @@ void COMPILER__print__accountling_scope(COMPILER__accountling_scope statements, 
 }
 
 // print accountling functions
-void COMPILER__print__accountling_functions(COMPILER__accountling_structures structures, COMPILER__accountling_functions functions, ARIZONA__tab_count tab_depth) {
+void COMPILER__print__accountling_functions(COMPILER__accountling_structures structures, COMPILER__accountling_functions functions, BASIC__TabCount tab_depth) {
     // print section header
-    ARIZONA__print__tabs(tab_depth);
+    BASIC__Print__Tabs(tab_depth);
     printf("Function Header Table:\n");
 
     // print each header table
     for (COMPILER__afht category_index = 0; category_index < COMPILER__afht__COUNT; category_index++) {
         // print section header
-        ARIZONA__print__tabs(tab_depth + 1);
+        BASIC__Print__Tabs(tab_depth + 1);
         printf("Section (%i):\n", category_index);
 
         // print header table
         // setup current
-        ARIZONA__current current_header = ARIZONA__calculate__current_from_list_filled_index(&functions.headers.category[category_index].list);
+        BASIC__Current current_header = BASIC__Calculate__CurrentFromListFilledIndex(&functions.headers.category[category_index].list);
         COMPILER__function_header_index header_index = 0;
 
         // for each header
-        while (ARIZONA__check__current_within_range(current_header)) {
+        while (BASIC__Check__CurrentWithinRange(current_header)) {
             // get header
             COMPILER__accountling_function_header header = *(COMPILER__accountling_function_header*)current_header.start;
 
             // print header
-            ARIZONA__print__tabs(tab_depth + 2);
+            BASIC__Print__Tabs(tab_depth + 2);
             printf("[ %lu ] ", header_index);
             COMPILER__print__accountling_function_header(header);
 
@@ -4543,7 +4543,7 @@ void COMPILER__print__accountling_functions(COMPILER__accountling_structures str
     // if there function bodies, print them
     if (functions.bodies.count > 0) {
         // print section header
-        ARIZONA__print__tabs(tab_depth);
+        BASIC__Print__Tabs(tab_depth);
         printf("Function Bodies Table [ function_body_count: %lu ]:\n", functions.bodies.count);
 
         // print each function
@@ -4554,7 +4554,7 @@ void COMPILER__print__accountling_functions(COMPILER__accountling_structures str
             // print data
             {
                 // print name
-                ARIZONA__print__tabs(tab_depth + 1);
+                BASIC__Print__Tabs(tab_depth + 1);
                 printf("Function '");
                 COMPILER__print__accountling_function_header(((COMPILER__accountling_function_header*)functions.headers.category[COMPILER__afht__user_defined].list.buffer.start)[function_index]);
                 printf("':\n");
@@ -4562,7 +4562,7 @@ void COMPILER__print__accountling_functions(COMPILER__accountling_structures str
                 // print scope headers
                 if (function.scope_headers.count > 0) {
                     // print scope headers header
-                    ARIZONA__print__tabs(tab_depth + 2);
+                    BASIC__Print__Tabs(tab_depth + 2);
                     printf("Scopes:\n");
                     
                     // print each scope header
@@ -4571,7 +4571,7 @@ void COMPILER__print__accountling_functions(COMPILER__accountling_structures str
                         COMPILER__accountling_scope_header scope_header = ((COMPILER__accountling_scope_header*)function.scope_headers.list.buffer.start)[scope_index];
 
                         // print scope data
-                        ARIZONA__print__tabs(tab_depth + 3);
+                        BASIC__Print__Tabs(tab_depth + 3);
                         COMPILER__print__namespace(scope_header.name);
                         printf(": ");
                         COMPILER__print__accountling_variable_argument(scope_header.argument);
@@ -4582,7 +4582,7 @@ void COMPILER__print__accountling_functions(COMPILER__accountling_structures str
                 // print offsets
                 if (function.offsets.count > 0) {
                     // print offsets header
-                    ARIZONA__print__tabs(tab_depth + 2);
+                    BASIC__Print__Tabs(tab_depth + 2);
                     printf("Offsets:\n");
                     
                     // print each offset
@@ -4591,7 +4591,7 @@ void COMPILER__print__accountling_functions(COMPILER__accountling_structures str
                         COMPILER__namespace offset = ((COMPILER__namespace*)function.offsets.list.buffer.start)[offset_index];
 
                         // print scope data
-                        ARIZONA__print__tabs(tab_depth + 3);
+                        BASIC__Print__Tabs(tab_depth + 3);
                         COMPILER__print__namespace(offset);
                         printf("\n");
                     }
@@ -4603,8 +4603,8 @@ void COMPILER__print__accountling_functions(COMPILER__accountling_structures str
                     COMPILER__variable_member_index member_index = 0;
 
                     // print header
-                    ARIZONA__print__tabs(tab_depth + 2);
-                    printf("Variables [ cells_used: %lu/%lu (%lu->%lu) ]:\n", function.next_available_workspace_cell - (ARIZONA__u64)DUST__srt__start__workspace, (ARIZONA__u64)DUST__srt__workspace__COUNT, (ARIZONA__u64)DUST__srt__start__workspace, (ARIZONA__u64)function.next_available_workspace_cell - 1);
+                    BASIC__Print__Tabs(tab_depth + 2);
+                    printf("Variables [ cells_used: %lu/%lu (%lu->%lu) ]:\n", function.next_available_workspace_cell - (BASIC__U64)DUST__srt__start__workspace, (BASIC__U64)DUST__srt__workspace__COUNT, (BASIC__U64)DUST__srt__start__workspace, (BASIC__U64)function.next_available_workspace_cell - 1);
 
                     // print each master & member variables
                     for (COMPILER__variable_index index = 0; index < function.variables.lists[COMPILER__avat__master].count; index++) {
@@ -4612,20 +4612,20 @@ void COMPILER__print__accountling_functions(COMPILER__accountling_structures str
                         COMPILER__accountling_variable master_variable = ((COMPILER__accountling_variable*)function.variables.lists[COMPILER__avat__master].list.buffer.start)[index];
 
                         // print master & member variables
-                        COMPILER__print__accountling_variable(function, structures, master_variable, &member_index, ARIZONA__bt__false, index, tab_depth + 3);
+                        COMPILER__print__accountling_variable(function, structures, master_variable, &member_index, BASIC__BT__False, index, tab_depth + 3);
                     }
                 }
 
                 // print inputs
                 if (function.function_inputs.count > 0) {
                     // print header
-                    ARIZONA__print__tabs(tab_depth + 2);
+                    BASIC__Print__Tabs(tab_depth + 2);
                     printf("Inputs:\n");
 
                     // print inputs
                     for (COMPILER__argument_index io_index = 0; io_index < function.function_inputs.count; io_index++) {
                         // print input
-                        ARIZONA__print__tabs(tab_depth + 3);
+                        BASIC__Print__Tabs(tab_depth + 3);
                         printf("[ variable_index: %lu ]\n", ((COMPILER__accountling_variable_argument*)function.function_inputs.list.buffer.start)[io_index].index);
                     }
                 }
@@ -4633,13 +4633,13 @@ void COMPILER__print__accountling_functions(COMPILER__accountling_structures str
                 // print outputs
                 if (function.function_outputs.count > 0) {
                     // print header
-                    ARIZONA__print__tabs(tab_depth + 2);
+                    BASIC__Print__Tabs(tab_depth + 2);
                     printf("Outputs:\n");
 
                     // print outputs
                     for (COMPILER__argument_index io_index = 0; io_index < function.function_outputs.count; io_index++) {
                         // print output
-                        ARIZONA__print__tabs(tab_depth + 3);
+                        BASIC__Print__Tabs(tab_depth + 3);
                         printf("[ variable_index: %lu ]\n", ((COMPILER__accountling_variable_argument*)function.function_outputs.list.buffer.start)[io_index].index);
                     }
                 }
@@ -4647,7 +4647,7 @@ void COMPILER__print__accountling_functions(COMPILER__accountling_structures str
                 // print statements
                 if (function.scope.statements.count > 0) {
                     // print statements header
-                    ARIZONA__print__tabs(tab_depth + 2);
+                    BASIC__Print__Tabs(tab_depth + 2);
                     printf("Statements:\n");
                     
                     // print statements
@@ -4657,18 +4657,18 @@ void COMPILER__print__accountling_functions(COMPILER__accountling_structures str
                 // print strings
                 if (function.strings.count > 0) {
                     // print strings header
-                    ARIZONA__print__tabs(tab_depth + 2);
+                    BASIC__Print__Tabs(tab_depth + 2);
                     printf("Strings:\n");
                     
                     // print each string
                     for (COMPILER__string_index string_index = 0; string_index < function.strings.count; string_index++) {
                         // get string
-                        ARIZONA__buffer string = ((ARIZONA__buffer*)function.strings.list.buffer.start)[string_index];
+                        BASIC__Buffer string = ((BASIC__Buffer*)function.strings.list.buffer.start)[string_index];
 
                         // print string data
-                        ARIZONA__print__tabs(tab_depth + 3);
+                        BASIC__Print__Tabs(tab_depth + 3);
                         printf("[ %lu ] \"", string_index);
-                        ARIZONA__print__buffer(string);
+                        BASIC__Print__Buffer(string);
                         printf("\"\n");
                     }
                 }

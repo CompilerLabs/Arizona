@@ -7,7 +7,7 @@
 
 /* Define */
 // general compiler types
-typedef ARIZONA__u64 COMPILER__index;
+typedef BASIC__U64 COMPILER__index;
 typedef COMPILER__index COMPILER__argument_index;
 typedef COMPILER__index COMPILER__io_count;
 typedef COMPILER__io_count COMPILER__input_count;
@@ -16,14 +16,14 @@ typedef COMPILER__index COMPILER__accountling_index;
 typedef COMPILER__accountling_index COMPILER__variable_index;
 typedef COMPILER__accountling_index COMPILER__variable_type_index;
 typedef COMPILER__accountling_index COMPILER__variable_member_index;
-typedef ARIZONA__u64 COMPILER__blueprintling;
+typedef BASIC__U64 COMPILER__blueprintling;
 typedef COMPILER__index COMPILER__function_index;
 typedef COMPILER__index COMPILER__function_header_index;
 typedef COMPILER__index COMPILER__structure_index;
 typedef COMPILER__index COMPILER__structure_member_index;
 typedef COMPILER__structure_member_index COMPILER__structure_member_count;
-typedef ARIZONA__buffer COMPILER__structure_handle;
-typedef ARIZONA__buffer COMPILER__function_handle;
+typedef BASIC__Buffer COMPILER__structure_handle;
+typedef BASIC__Buffer COMPILER__function_handle;
 typedef COMPILER__index COMPILER__stack_index;
 typedef COMPILER__index COMPILER__offset_index;
 typedef COMPILER__index COMPILER__scope_index;
@@ -1071,7 +1071,7 @@ COMPILER__cell_range COMPILER__create_null__cell_range() {
 
 /* Blueprints */
 // advance blueprintling by one
-void COMPILER__next__blueprintling(ARIZONA__current* current) {
+void COMPILER__next__blueprintling(BASIC__Current* current) {
     // next blueprintling
     (*current).start += sizeof(COMPILER__blueprintling);
 
@@ -1079,12 +1079,12 @@ void COMPILER__next__blueprintling(ARIZONA__current* current) {
 }
 
 // read one blueprintling but do not advance current
-COMPILER__blueprintling COMPILER__read__blueprintling(ARIZONA__current* current) {
+COMPILER__blueprintling COMPILER__read__blueprintling(BASIC__Current* current) {
     return *(COMPILER__blueprintling*)(*current).start;
 }
 
 // read one blueprintling and advance current to next one
-COMPILER__blueprintling COMPILER__read_and_next__blueprintling(ARIZONA__current* current) {
+COMPILER__blueprintling COMPILER__read_and_next__blueprintling(BASIC__Current* current) {
     COMPILER__blueprintling output;
 
     // read output
@@ -1098,8 +1098,8 @@ COMPILER__blueprintling COMPILER__read_and_next__blueprintling(ARIZONA__current*
 
 /* Translation */
 // calculate the amount of digits in a decimal number
-ARIZONA__length COMPILER__calculate__decimals_digit_count_in_number(ARIZONA__u64 number) {
-    ARIZONA__length output = 0;
+BASIC__Length COMPILER__calculate__decimals_digit_count_in_number(BASIC__U64 number) {
+    BASIC__Length output = 0;
 
     // check for zero
     if (number == 0) {
@@ -1119,22 +1119,22 @@ ARIZONA__length COMPILER__calculate__decimals_digit_count_in_number(ARIZONA__u64
 }
 
 // create buffer string from number
-ARIZONA__buffer COMPILER__translate__integer_value_to_string(ARIZONA__u64 number) {
-    ARIZONA__buffer output;
-    ARIZONA__length digit_count;
+BASIC__Buffer COMPILER__translate__integer_value_to_string(BASIC__U64 number) {
+    BASIC__Buffer output;
+    BASIC__Length digit_count;
 
     // count digits
     digit_count = COMPILER__calculate__decimals_digit_count_in_number(number);
 
     // allocate output
-    output = ARIZONA__open__buffer(sizeof(ARIZONA__character) * digit_count);
+    output = BASIC__Open__Buffer(sizeof(BASIC__Character) * digit_count);
 
     // if allocation succeded
-    if (ARIZONA__check__empty_buffer(output) == ARIZONA__bt__false) {
+    if (BASIC__Check__EmptyBuffer(output) == BASIC__BT__False) {
         // calculate characters
-        for (ARIZONA__u64 i = digit_count; i > 0; i--) {
+        for (BASIC__U64 i = digit_count; i > 0; i--) {
             // create character
-            ((ARIZONA__character*)output.start)[i - 1] = '0' + (number % 10);
+            ((BASIC__Character*)output.start)[i - 1] = '0' + (number % 10);
 
             // next character
             number /= 10;
@@ -1147,13 +1147,13 @@ ARIZONA__buffer COMPILER__translate__integer_value_to_string(ARIZONA__u64 number
 /* Character Locations */
 // parsing character location
 typedef struct COMPILER__character_location {
-    ARIZONA__file_index file_index;
-    ARIZONA__line_number line_number;
-    ARIZONA__character_index character_index;
+    BASIC__FileIndex file_index;
+    BASIC__LineNumber line_number;
+    BASIC__CharacterIndex character_index;
 } COMPILER__character_location;
 
 // create custom character marker location
-COMPILER__character_location COMPILER__create__character_location(ARIZONA__file_index file_index, ARIZONA__line_number line_number, ARIZONA__character_index character_index) {
+COMPILER__character_location COMPILER__create__character_location(BASIC__FileIndex file_index, BASIC__LineNumber line_number, BASIC__CharacterIndex character_index) {
     COMPILER__character_location output;
 
     output.file_index = file_index;
@@ -1171,14 +1171,14 @@ COMPILER__character_location COMPILER__create_null__character_location() {
 /* Errors */
 // error information
 typedef struct COMPILER__error {
-    ARIZONA__bt occured;
-    ARIZONA__buffer message;
+    BASIC__BT occured;
+    BASIC__Buffer message;
     COMPILER__character_location location;
-    ARIZONA__bt memory_error_occured;
+    BASIC__BT memory_error_occured;
 } COMPILER__error;
 
 // create custom error
-COMPILER__error COMPILER__create__error(ARIZONA__bt occured, ARIZONA__buffer message, COMPILER__character_location location, ARIZONA__bt memory_error_occured) {
+COMPILER__error COMPILER__create__error(BASIC__BT occured, BASIC__Buffer message, COMPILER__character_location location, BASIC__BT memory_error_occured) {
     COMPILER__error output;
 
     // setup output
@@ -1193,58 +1193,58 @@ COMPILER__error COMPILER__create__error(ARIZONA__bt occured, ARIZONA__buffer mes
 // create null error
 COMPILER__error COMPILER__create_null__error() {
     // return empty
-    return COMPILER__create__error(ARIZONA__bt__false, ARIZONA__create_null__buffer(), COMPILER__create_null__character_location(), ARIZONA__bt__false);
+    return COMPILER__create__error(BASIC__BT__False, BASIC__CreateNull__Buffer(), COMPILER__create_null__character_location(), BASIC__BT__False);
 }
 
 // open a specific error
 COMPILER__error COMPILER__open__error(const char* message, COMPILER__character_location location) {
-    return COMPILER__create__error(ARIZONA__bt__true, ARIZONA__open__buffer_from_string((u8*)message, ARIZONA__bt__true, ARIZONA__bt__false), location, ARIZONA__bt__false);
+    return COMPILER__create__error(BASIC__BT__True, BASIC__Open__BufferFromString((u8*)message, BASIC__BT__True, BASIC__BT__False), location, BASIC__BT__False);
 }
 
 // open a generic memory allocation error
 COMPILER__error COMPILER__open__internal_memory_error() {
-    return COMPILER__create__error(ARIZONA__bt__true, ARIZONA__open__buffer_from_string((u8*)"Internal memory error.", ARIZONA__bt__true, ARIZONA__bt__false), COMPILER__create_null__character_location(), ARIZONA__bt__true);
+    return COMPILER__create__error(BASIC__BT__True, BASIC__Open__BufferFromString((u8*)"Internal memory error.", BASIC__BT__True, BASIC__BT__False), COMPILER__create_null__character_location(), BASIC__BT__True);
 }
 
 // create an error report in json
-ARIZONA__buffer COMPILER__serialize__error_json(COMPILER__error error, ARIZONA__bt* error_occured) {
-    ARIZONA__buffer output;
-    ARIZONA__list json;
-    ARIZONA__buffer temp_buffer;
+BASIC__Buffer COMPILER__serialize__error_json(COMPILER__error error, BASIC__BT* error_occured) {
+    BASIC__Buffer output;
+    BASIC__List json;
+    BASIC__Buffer temp_buffer;
 
     // initialize json string builder
-    json = ARIZONA__open__list(sizeof(ARIZONA__character) * 2048, error_occured);
+    json = BASIC__Open__List(sizeof(BASIC__Character) * 2048, error_occured);
 
     // generate json
-    ARIZONA__list__append__buffer_data(&json, ARIZONA__open__buffer_from_string((u8*)"\"error\": {\n\t\"message\": \"", ARIZONA__bt__false, ARIZONA__bt__false), error_occured);
-    ARIZONA__list__append__buffer_data(&json, error.message, error_occured);
-    ARIZONA__list__append__buffer_data(&json, ARIZONA__open__buffer_from_string((u8*)"\",\n\t\"file_index\": \"", ARIZONA__bt__false, ARIZONA__bt__false), error_occured);
+    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((u8*)"\"error\": {\n\t\"message\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
+    BASIC__List__Append__BufferData(&json, error.message, error_occured);
+    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((u8*)"\",\n\t\"file_index\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
     temp_buffer = COMPILER__translate__integer_value_to_string(error.location.file_index);
-    ARIZONA__list__append__buffer_data(&json, temp_buffer, error_occured);
-    ARIZONA__close__buffer(temp_buffer);
-    ARIZONA__list__append__buffer_data(&json, ARIZONA__open__buffer_from_string((u8*)"\",\n\t\"line_number\": \"", ARIZONA__bt__false, ARIZONA__bt__false), error_occured);
+    BASIC__List__Append__BufferData(&json, temp_buffer, error_occured);
+    BASIC__Close__Buffer(temp_buffer);
+    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((u8*)"\",\n\t\"line_number\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
     temp_buffer = COMPILER__translate__integer_value_to_string(error.location.line_number);
-    ARIZONA__list__append__buffer_data(&json, temp_buffer, error_occured);
-    ARIZONA__close__buffer(temp_buffer);
-    ARIZONA__list__append__buffer_data(&json, ARIZONA__open__buffer_from_string((u8*)"\",\n\t\"character_index\": \"", ARIZONA__bt__false, ARIZONA__bt__false), error_occured);
+    BASIC__List__Append__BufferData(&json, temp_buffer, error_occured);
+    BASIC__Close__Buffer(temp_buffer);
+    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((u8*)"\",\n\t\"character_index\": \"", BASIC__BT__False, BASIC__BT__False), error_occured);
     temp_buffer = COMPILER__translate__integer_value_to_string(error.location.character_index);
-    ARIZONA__list__append__buffer_data(&json, temp_buffer, error_occured);
-    ARIZONA__close__buffer(temp_buffer);
-    ARIZONA__list__append__buffer_data(&json, ARIZONA__open__buffer_from_string((u8*)"\"\n}\n", ARIZONA__bt__false, ARIZONA__bt__false), error_occured);
+    BASIC__List__Append__BufferData(&json, temp_buffer, error_occured);
+    BASIC__Close__Buffer(temp_buffer);
+    BASIC__List__Append__BufferData(&json, BASIC__Open__BufferFromString((u8*)"\"\n}\n", BASIC__BT__False, BASIC__BT__False), error_occured);
 
     // create buffer from list
-    output = ARIZONA__list__open_buffer_from_list(&json, error_occured);
+    output = BASIC__List__OpenBufferFromList(&json, error_occured);
 
     // clean up list
-    ARIZONA__close__list(json);
+    BASIC__Close__List(json);
 
     return output;
 }
 
 // check to see if an error occured
-ARIZONA__bt COMPILER__check__error_occured(COMPILER__error* error) {
+BASIC__BT COMPILER__check__error_occured(COMPILER__error* error) {
     // check for memory error
-    if ((*error).memory_error_occured == ARIZONA__bt__true) {
+    if ((*error).memory_error_occured == BASIC__BT__True) {
         // set error
         *error = COMPILER__open__internal_memory_error();
     }
@@ -1255,32 +1255,32 @@ ARIZONA__bt COMPILER__check__error_occured(COMPILER__error* error) {
 // close an error
 void COMPILER__close__error(COMPILER__error error) {
     // clean up buffers
-    ARIZONA__close__buffer(error.message);
+    BASIC__Close__Buffer(error.message);
 
     return;
 }
 
 /* List Functions With Errors */
 // open a list but the error is a compiler error
-ARIZONA__list COMPILER__open__list_with_error(ARIZONA__list_increase list_increase, COMPILER__error* error) {
+BASIC__List COMPILER__open__list_with_error(BASIC__ListIncrease list_increase, COMPILER__error* error) {
     // open with error
-    return ARIZONA__open__list(list_increase, &((*error).memory_error_occured));
+    return BASIC__Open__List(list_increase, &((*error).memory_error_occured));
 }
 
 // append a buffer but the error is compiler
-void COMPILER__append__buffer_with_error(ARIZONA__list* list, ARIZONA__buffer buffer, COMPILER__error* error) {
-    ARIZONA__list__append__buffer(list, buffer, &((*error).memory_error_occured));
+void COMPILER__append__buffer_with_error(BASIC__List* list, BASIC__Buffer buffer, COMPILER__error* error) {
+    BASIC__List__Append__Buffer(list, buffer, &((*error).memory_error_occured));
 
     return;
 }
 
 // append structure index
-void COMPILER__append__structure_index(ARIZONA__list* list, COMPILER__structure_index data, COMPILER__error* error) {
+void COMPILER__append__structure_index(BASIC__List* list, COMPILER__structure_index data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__structure_index), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__structure_index), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__structure_index*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__structure_index*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__structure_index);
@@ -1289,12 +1289,12 @@ void COMPILER__append__structure_index(ARIZONA__list* list, COMPILER__structure_
 }
 
 // append function header index
-void COMPILER__append__function_header_index(ARIZONA__list* list, COMPILER__function_header_index data, COMPILER__error* error) {
+void COMPILER__append__function_header_index(BASIC__List* list, COMPILER__function_header_index data, COMPILER__error* error) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(COMPILER__function_header_index), &(*error).memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(COMPILER__function_header_index), &(*error).memory_error_occured);
 
     // append data
-    (*(COMPILER__function_header_index*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(COMPILER__function_header_index*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
     (*list).filled_index += sizeof(COMPILER__function_header_index);
@@ -1303,120 +1303,120 @@ void COMPILER__append__function_header_index(ARIZONA__list* list, COMPILER__func
 }
 
 /* Counted List Functions With Errors */
-ARIZONA__counted_list COMPILER__open__counted_list_with_error(ARIZONA__list_increase increase, COMPILER__error* error) {
-    return ARIZONA__create__counted_list(COMPILER__open__list_with_error(increase, error), 0);
+BASIC__CountedList COMPILER__open__counted_list_with_error(BASIC__ListIncrease increase, COMPILER__error* error) {
+    return BASIC__Create__CountedList(COMPILER__open__list_with_error(increase, error), 0);
 }
 
 /* Conversion */
 // translate string to boolean
-ARIZONA__bt COMPILER__translate__string_to_boolean(ARIZONA__buffer string, DUST__cell_integer_value* value) {
+BASIC__BT COMPILER__translate__string_to_boolean(BASIC__Buffer string, DUST__cell_integer_value* value) {
     // check possible values
-    if (ARIZONA__calculate__buffer_contents_equal(string, ARIZONA__open__buffer_from_string((u8*)COMPILER__define__master_namespace ".boolean.false", ARIZONA__bt__false, ARIZONA__bt__false)) == ARIZONA__bt__true) {
-        *value = (DUST__cell_integer_value)(ARIZONA__bt__false);
+    if (BASIC__Calculate__BufferContentsEqual(string, BASIC__Open__BufferFromString((u8*)COMPILER__define__master_namespace ".boolean.false", BASIC__BT__False, BASIC__BT__False)) == BASIC__BT__True) {
+        *value = (DUST__cell_integer_value)(BASIC__BT__False);
 
-        return ARIZONA__bt__true;
+        return BASIC__BT__True;
     }
-    if (ARIZONA__calculate__buffer_contents_equal(string, ARIZONA__open__buffer_from_string((u8*)COMPILER__define__master_namespace ".boolean.true", ARIZONA__bt__false, ARIZONA__bt__false)) == ARIZONA__bt__true) {
-        *value = (DUST__cell_integer_value)(ARIZONA__bt__true);
+    if (BASIC__Calculate__BufferContentsEqual(string, BASIC__Open__BufferFromString((u8*)COMPILER__define__master_namespace ".boolean.true", BASIC__BT__False, BASIC__BT__False)) == BASIC__BT__True) {
+        *value = (DUST__cell_integer_value)(BASIC__BT__True);
 
-        return ARIZONA__bt__true;
+        return BASIC__BT__True;
     }
 
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 }
 
 // translate string to binary
-ARIZONA__bt COMPILER__translate__string_to_binary(ARIZONA__buffer string, DUST__cell_integer_value* value) {
-    ARIZONA__buffer prefix = ARIZONA__open__buffer_from_string((u8*)COMPILER__define__master_namespace ".binary.", ARIZONA__bt__false, ARIZONA__bt__false);
-    ARIZONA__buffer current;
-    ARIZONA__u64 character_count_limit = sizeof(ARIZONA__u64) * ARIZONA__define__bits_in_byte;
-    ARIZONA__u64 character_count = 0;
+BASIC__BT COMPILER__translate__string_to_binary(BASIC__Buffer string, DUST__cell_integer_value* value) {
+    BASIC__Buffer prefix = BASIC__Open__BufferFromString((u8*)COMPILER__define__master_namespace ".binary.", BASIC__BT__False, BASIC__BT__False);
+    BASIC__Buffer current;
+    BASIC__U64 character_count_limit = sizeof(BASIC__U64) * BASIC__Define__BitsInByte;
+    BASIC__U64 character_count = 0;
 
     // check for prefix
-    if (ARIZONA__calculate__buffer_starts_with_buffer(string, prefix) == ARIZONA__bt__false) {
+    if (BASIC__Calculate__BufferStartsWithBuffer(string, prefix) == BASIC__BT__False) {
         // not a binary literal
-        return ARIZONA__bt__false;
+        return BASIC__BT__False;
     }
 
     // setup current
-    current = ARIZONA__create__buffer(string.start + ARIZONA__calculate__buffer_length(prefix), string.end);
+    current = BASIC__Create__Buffer(string.start + BASIC__Calculate__BufferLength(prefix), string.end);
 
     // pre check for all valid characters
-    while (ARIZONA__check__current_within_range(current)) {
+    while (BASIC__Check__CurrentWithinRange(current)) {
         // check character
-        if ((ARIZONA__check__character_range_at_current(current, '0', '1') || ARIZONA__check__character_range_at_current(current, '_', '_')) == ARIZONA__bt__false) {
+        if ((BASIC__Check__CharacterRangeAtCurrent(current, '0', '1') || BASIC__Check__CharacterRangeAtCurrent(current, '_', '_')) == BASIC__BT__False) {
             // not a binary literal
-            return ARIZONA__bt__false;
+            return BASIC__BT__False;
         }
 
         // count binary character
-        if (ARIZONA__check__character_range_at_current(current, '0', '1') == ARIZONA__bt__true) {
+        if (BASIC__Check__CharacterRangeAtCurrent(current, '0', '1') == BASIC__BT__True) {
             character_count++;
         }
 
         // advance current
-        current.start += sizeof(ARIZONA__character);
+        current.start += sizeof(BASIC__Character);
     }
 
     // check for same character limit
     if (character_count > character_count_limit) {
         // binary literal to large, conversion failed
-        return ARIZONA__bt__false;
+        return BASIC__BT__False;
     }
 
     // setup bit index
-    ARIZONA__bit_count bit_index = 0;
+    BASIC__BitCount bit_index = 0;
 
     // reset current
-    current = ARIZONA__create__buffer(string.start + ARIZONA__calculate__buffer_length(prefix), string.end);
+    current = BASIC__Create__Buffer(string.start + BASIC__Calculate__BufferLength(prefix), string.end);
 
     // convert binary string to binary number
-    while (ARIZONA__check__current_within_range(current)) {
-        if (ARIZONA__check__character_range_at_current(current, '_', '_') == ARIZONA__bt__false) {
+    while (BASIC__Check__CurrentWithinRange(current)) {
+        if (BASIC__Check__CharacterRangeAtCurrent(current, '_', '_') == BASIC__BT__False) {
             // append value
-            *value += (((*(ARIZONA__character*)current.start) - '0') << bit_index);
+            *value += (((*(BASIC__Character*)current.start) - '0') << bit_index);
 
             // next bit index
             bit_index++;
         }
 
         // next character
-        current.start += sizeof(ARIZONA__character);
+        current.start += sizeof(BASIC__Character);
     }
 
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // translate string to integer
-ARIZONA__bt COMPILER__translate__string_to_integer(ARIZONA__buffer string, DUST__cell_integer_value* value) {
-    ARIZONA__buffer prefix = ARIZONA__open__buffer_from_string((u8*)COMPILER__define__master_namespace ".integer.", ARIZONA__bt__false, ARIZONA__bt__false);
-    ARIZONA__buffer suffix;
-    ARIZONA__u64 digit = 0;
+BASIC__BT COMPILER__translate__string_to_integer(BASIC__Buffer string, DUST__cell_integer_value* value) {
+    BASIC__Buffer prefix = BASIC__Open__BufferFromString((u8*)COMPILER__define__master_namespace ".integer.", BASIC__BT__False, BASIC__BT__False);
+    BASIC__Buffer suffix;
+    BASIC__U64 digit = 0;
 
     // check for prefix
-    if (ARIZONA__calculate__buffer_starts_with_buffer(string, prefix) == ARIZONA__bt__false) {
+    if (BASIC__Calculate__BufferStartsWithBuffer(string, prefix) == BASIC__BT__False) {
         // not an integer literal
-        return ARIZONA__bt__false;
+        return BASIC__BT__False;
     }
 
     // create suffix
-    suffix = ARIZONA__create__buffer(string.start + ARIZONA__calculate__buffer_length(prefix), string.end);
+    suffix = BASIC__Create__Buffer(string.start + BASIC__Calculate__BufferLength(prefix), string.end);
 
     // translate number
     // if number is negative
-    if (*(ARIZONA__character*)suffix.start == (ARIZONA__character)'n') {
+    if (*(BASIC__Character*)suffix.start == (BASIC__Character)'n') {
         // for each character
-        for (ARIZONA__character_index i = ARIZONA__calculate__buffer_length(suffix); i > 1; i--) {
+        for (BASIC__CharacterIndex i = BASIC__Calculate__BufferLength(suffix); i > 1; i--) {
             // check for valid character
-            if (((((ARIZONA__character*)suffix.start)[i - 1] >= '0' && ((ARIZONA__character*)suffix.start)[i - 1] <= '9') || ((ARIZONA__character*)suffix.start)[i - 1] == '_') == ARIZONA__bt__false) {
+            if (((((BASIC__Character*)suffix.start)[i - 1] >= '0' && ((BASIC__Character*)suffix.start)[i - 1] <= '9') || ((BASIC__Character*)suffix.start)[i - 1] == '_') == BASIC__BT__False) {
                 // invalid character
-                return ARIZONA__bt__false;
+                return BASIC__BT__False;
             }
 
             // if calculable character
-            if (((ARIZONA__character*)suffix.start)[i - 1] != '_') {
+            if (((BASIC__Character*)suffix.start)[i - 1] != '_') {
                 // add value
-                *value += ARIZONA__calculate__exponent(10, digit) * (((ARIZONA__character*)suffix.start)[i - 1] - '0');
+                *value += BASIC__Calculate__Exponent(10, digit) * (((BASIC__Character*)suffix.start)[i - 1] - '0');
 
                 // next digit power
                 digit++;
@@ -1429,17 +1429,17 @@ ARIZONA__bt COMPILER__translate__string_to_integer(ARIZONA__buffer string, DUST_
     // if number is positive
     } else {
         // for each character
-        for (ARIZONA__character_index i = ARIZONA__calculate__buffer_length(suffix); i > 0; i--) {
+        for (BASIC__CharacterIndex i = BASIC__Calculate__BufferLength(suffix); i > 0; i--) {
             // check for valid character
-            if (((((ARIZONA__character*)suffix.start)[i - 1] >= '0' && ((ARIZONA__character*)suffix.start)[i - 1] <= '9') || ((ARIZONA__character*)suffix.start)[i - 1] == '_') == ARIZONA__bt__false) {
+            if (((((BASIC__Character*)suffix.start)[i - 1] >= '0' && ((BASIC__Character*)suffix.start)[i - 1] <= '9') || ((BASIC__Character*)suffix.start)[i - 1] == '_') == BASIC__BT__False) {
                 // invalid character
-                return ARIZONA__bt__false;
+                return BASIC__BT__False;
             }
 
             // if calculable character
-            if (((ARIZONA__character*)suffix.start)[i - 1] != '_') {
+            if (((BASIC__Character*)suffix.start)[i - 1] != '_') {
                 // add value
-                *value += ARIZONA__calculate__exponent(10, digit) * (((ARIZONA__character*)suffix.start)[i - 1] - '0');
+                *value += BASIC__Calculate__Exponent(10, digit) * (((BASIC__Character*)suffix.start)[i - 1] - '0');
 
                 // next digit power
                 digit++;
@@ -1447,13 +1447,13 @@ ARIZONA__bt COMPILER__translate__string_to_integer(ARIZONA__buffer string, DUST_
         }
     }
 
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // translate character to hexadecimal
-DUST__cell_integer_value COMPILER__translate__character_to_hexadecimal(ARIZONA__character character, ARIZONA__bt* invalid_character) {
+DUST__cell_integer_value COMPILER__translate__character_to_hexadecimal(BASIC__Character character, BASIC__BT* invalid_character) {
     // set character as valid
-    *invalid_character = ARIZONA__bt__false;
+    *invalid_character = BASIC__BT__False;
 
     // translate character
     if (character >= '0' && character <= '9') {
@@ -1464,68 +1464,68 @@ DUST__cell_integer_value COMPILER__translate__character_to_hexadecimal(ARIZONA__
         return character - 'A' + 10;
     } else {
         // invalid character
-        *invalid_character = ARIZONA__bt__true;
+        *invalid_character = BASIC__BT__True;
     }
 
-    return ARIZONA__define__null_address;
+    return BASIC__Define__NullAddress;
 }
 
 // translate string to hexedecimal
-ARIZONA__bt COMPILER__translate__string_to_hexadecimal(ARIZONA__buffer string, DUST__cell_integer_value* value) {
-    ARIZONA__buffer prefix = ARIZONA__open__buffer_from_string((u8*)COMPILER__define__master_namespace ".hexadecimal.", ARIZONA__bt__false, ARIZONA__bt__false);
-    ARIZONA__buffer suffix;
-    ARIZONA__buffer current;
-    ARIZONA__bt invalid_character;
+BASIC__BT COMPILER__translate__string_to_hexadecimal(BASIC__Buffer string, DUST__cell_integer_value* value) {
+    BASIC__Buffer prefix = BASIC__Open__BufferFromString((u8*)COMPILER__define__master_namespace ".hexadecimal.", BASIC__BT__False, BASIC__BT__False);
+    BASIC__Buffer suffix;
+    BASIC__Buffer current;
+    BASIC__BT invalid_character;
     DUST__cell_integer_value hex_digit;
 
     // check for prefix
-    if (ARIZONA__calculate__buffer_starts_with_buffer(string, prefix) == ARIZONA__bt__false) {
+    if (BASIC__Calculate__BufferStartsWithBuffer(string, prefix) == BASIC__BT__False) {
         // not a hexadecimal literal
-        return ARIZONA__bt__false;
+        return BASIC__BT__False;
     }
 
     // create suffix
-    suffix = ARIZONA__create__buffer(string.start + ARIZONA__calculate__buffer_length(prefix), string.end);
+    suffix = BASIC__Create__Buffer(string.start + BASIC__Calculate__BufferLength(prefix), string.end);
 
     // create current
     current = suffix;
 
     // validate number
-    while (ARIZONA__check__current_within_range(current)) {
+    while (BASIC__Check__CurrentWithinRange(current)) {
         // check separator
-        if (*(ARIZONA__character*)current.start == '_') {
+        if (*(BASIC__Character*)current.start == '_') {
             // skip
-            current.start += sizeof(ARIZONA__character);
+            current.start += sizeof(BASIC__Character);
 
             continue;
         }
 
         // check digit
-        hex_digit = COMPILER__translate__character_to_hexadecimal(*(ARIZONA__character*)current.start, &invalid_character);
-        if (invalid_character == ARIZONA__bt__true) {
+        hex_digit = COMPILER__translate__character_to_hexadecimal(*(BASIC__Character*)current.start, &invalid_character);
+        if (invalid_character == BASIC__BT__True) {
             // invalid digit, invalid hex string
-            return ARIZONA__bt__false;
+            return BASIC__BT__False;
         }
 
         // next character
-        current.start += sizeof(ARIZONA__character);
+        current.start += sizeof(BASIC__Character);
     }
 
     // create current
     current = suffix;
 
     // translate number
-    while (ARIZONA__check__current_within_range(current)) {
+    while (BASIC__Check__CurrentWithinRange(current)) {
         // check separator
-        if (*(ARIZONA__character*)current.start == '_') {
+        if (*(BASIC__Character*)current.start == '_') {
             // skip
-            current.start += sizeof(ARIZONA__character);
+            current.start += sizeof(BASIC__Character);
 
             continue;
         }
 
         // check digit
-        hex_digit = COMPILER__translate__character_to_hexadecimal(*(ARIZONA__character*)current.start, &invalid_character);
+        hex_digit = COMPILER__translate__character_to_hexadecimal(*(BASIC__Character*)current.start, &invalid_character);
 
         // append digit
         *value = (*value) << 4;
@@ -1533,14 +1533,14 @@ ARIZONA__bt COMPILER__translate__string_to_hexadecimal(ARIZONA__buffer string, D
         *value = (*value) + hex_digit;
 
         // next character
-        current.start += sizeof(ARIZONA__character);
+        current.start += sizeof(BASIC__Character);
     }
 
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
-ARIZONA__buffer COMPILER__convert__general_argument_type_to_string_buffer(COMPILER__pat argument_type) {
-    return ARIZONA__open__buffer_from_string((u8*)(COMPILER__global__general_argument_type_names[argument_type]), ARIZONA__bt__false, ARIZONA__bt__false);
+BASIC__Buffer COMPILER__convert__general_argument_type_to_string_buffer(COMPILER__pat argument_type) {
+    return BASIC__Open__BufferFromString((u8*)(COMPILER__global__general_argument_type_names[argument_type]), BASIC__BT__False, BASIC__BT__False);
 }
 
 #endif

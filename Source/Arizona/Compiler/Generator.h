@@ -12,8 +12,8 @@ typedef struct COMPILER__generation_function {
     DUST__offset offset__function_start;
     DUST__offset offset__function_return;
     DUST__offset offset__function_data;
-    ARIZONA__counted_list statement_offsets; // DUST__offset
-    ARIZONA__counted_list data_offsets; // DUST__offset
+    BASIC__CountedList statement_offsets; // DUST__offset
+    BASIC__CountedList data_offsets; // DUST__offset
 
     // cell ranges
     COMPILER__cell_range cells__inputs; // function io inputs
@@ -21,7 +21,7 @@ typedef struct COMPILER__generation_function {
     COMPILER__cell_range cells__workspace; // all workspace cells
 
     // data
-    ARIZONA__counted_list data__user_defined_strings; // copied from accounting, DO NOT FREE!
+    BASIC__CountedList data__user_defined_strings; // copied from accounting, DO NOT FREE!
 } COMPILER__generation_function;
 
 // one program's workspace
@@ -31,7 +31,7 @@ typedef struct COMPILER__generation_workspace {
     DUST__workspace workspace;
 
     // functions
-    ARIZONA__counted_list user_defined_functions; // COMPILER__generation_function
+    BASIC__CountedList user_defined_functions; // COMPILER__generation_function
 } COMPILER__generation_workspace;
 
 // open generation function
@@ -57,7 +57,7 @@ COMPILER__generation_function COMPILER__open__generation_function(COMPILER__acco
     }
 
     // setup cells
-    output.cells__workspace.start = (ARIZONA__u64)DUST__srt__start__workspace;
+    output.cells__workspace.start = (BASIC__U64)DUST__srt__start__workspace;
     output.cells__workspace.end = accountlings.next_available_workspace_cell - 1;
 
     return output;
@@ -66,14 +66,14 @@ COMPILER__generation_function COMPILER__open__generation_function(COMPILER__acco
 // close generation fnuction
 void COMPILER__close__generation_function(COMPILER__generation_function function) {
     // close lists
-    ARIZONA__close__counted_list(function.data_offsets);
-    ARIZONA__close__counted_list(function.statement_offsets);
+    BASIC__Close__CountedList(function.data_offsets);
+    BASIC__Close__CountedList(function.statement_offsets);
 
     return;
 }
 
 // open generation workspace
-COMPILER__generation_workspace COMPILER__open__generation_workspace(ARIZONA__buffer* program_buffer, COMPILER__accountling_program accountlings, COMPILER__error* error) {
+COMPILER__generation_workspace COMPILER__open__generation_workspace(BASIC__Buffer* program_buffer, COMPILER__accountling_program accountlings, COMPILER__error* error) {
     COMPILER__generation_workspace output;
 
     // open anvil workspace
@@ -108,7 +108,7 @@ void COMPILER__close__generation_workspace(COMPILER__generation_workspace worksp
         // close function
         COMPILER__close__generation_function(((COMPILER__generation_function*)workspace.user_defined_functions.list.buffer.start)[index]);
     }
-    ARIZONA__close__counted_list(workspace.user_defined_functions);
+    BASIC__Close__CountedList(workspace.user_defined_functions);
 
     return;
 }
@@ -303,7 +303,7 @@ void COMPILER__generate__user_defined_function_scope(COMPILER__generation_worksp
 
             break;
         case COMPILER__ast__predefined__structure__size:
-            DUST__code__write_cell(anvil, (DUST__cell)(ARIZONA__u64)((COMPILER__generate__use_variable(structure_buffer_mover__structure).cells.end - COMPILER__generate__use_variable(structure_buffer_mover__structure).cells.start + 1) * sizeof(DUST__cell)), COMPILER__generate__use_variable(structure_buffer_mover__size).cells.start);
+            DUST__code__write_cell(anvil, (DUST__cell)(BASIC__U64)((COMPILER__generate__use_variable(structure_buffer_mover__structure).cells.end - COMPILER__generate__use_variable(structure_buffer_mover__structure).cells.start + 1) * sizeof(DUST__cell)), COMPILER__generate__use_variable(structure_buffer_mover__size).cells.start);
 
             break;
         case COMPILER__ast__predefined__structure__structure_to_buffer:
@@ -314,7 +314,7 @@ void COMPILER__generate__user_defined_function_scope(COMPILER__generation_worksp
             DUST__code__buffer_to_buffer__low_to_high(anvil, DUST__srt__temp__buffer_1__start, DUST__srt__temp__buffer_1__end, COMPILER__generate__use_variable(structure_buffer_mover__buffer).cells.start, COMPILER__generate__use_variable(structure_buffer_mover__buffer).cells.end);
 
             // calculate advancement
-            DUST__code__write_cell(anvil, (DUST__cell)(ARIZONA__u64)((COMPILER__generate__use_variable(structure_buffer_mover__structure).cells.end - COMPILER__generate__use_variable(structure_buffer_mover__structure).cells.start + 1) * sizeof(DUST__cell)), DUST__srt__temp__length);
+            DUST__code__write_cell(anvil, (DUST__cell)(BASIC__U64)((COMPILER__generate__use_variable(structure_buffer_mover__structure).cells.end - COMPILER__generate__use_variable(structure_buffer_mover__structure).cells.start + 1) * sizeof(DUST__cell)), DUST__srt__temp__length);
             DUST__code__operate(anvil, DUST__sft__always_run, DUST__ot__integer_add, COMPILER__generate__use_variable(structure_buffer_mover__buffer).cells.start, DUST__srt__temp__length, DUST__unused_cell_ID, COMPILER__generate__use_variable(structure_buffer_mover__advancement).cells.start);
 
             break;
@@ -545,20 +545,20 @@ void COMPILER__generate__user_defined_function(COMPILER__generation_workspace* w
     // write strings
     for (COMPILER__string_index index = 0; index < accountling_function.strings.count; index++) {
         // mark data section
-        DUST__code__debug__mark_data_section(anvil, (DUST__cell)ARIZONA__calculate__buffer_length(((ARIZONA__buffer*)accountling_function.strings.list.buffer.start)[index]));
+        DUST__code__debug__mark_data_section(anvil, (DUST__cell)BASIC__Calculate__BufferLength(((BASIC__Buffer*)accountling_function.strings.list.buffer.start)[index]));
 
         // setup offset
         ((DUST__offset*)(*function).data_offsets.list.buffer.start)[index] = DUST__get__offset(anvil);
 
         // embed string
-        DUST__code__buffer(anvil, ((ARIZONA__buffer*)accountling_function.strings.list.buffer.start)[index]);
+        DUST__code__buffer(anvil, ((BASIC__Buffer*)accountling_function.strings.list.buffer.start)[index]);
     }
 
     return;
 }
 
 // generate program
-void COMPILER__generate__program(ARIZONA__buffer* final_program, COMPILER__accountling_program program, ARIZONA__bt generate_kickstarter, DUST__stack_size stack_size, COMPILER__error* error) {
+void COMPILER__generate__program(BASIC__Buffer* final_program, COMPILER__accountling_program program, BASIC__BT generate_kickstarter, DUST__stack_size stack_size, COMPILER__error* error) {
     COMPILER__generation_workspace workspace;
 
     // open generation workspace
@@ -574,7 +574,7 @@ void COMPILER__generate__program(ARIZONA__buffer* final_program, COMPILER__accou
 
         // build program
         // if kickstarter enabled
-        if (generate_kickstarter == ARIZONA__bt__true) {
+        if (generate_kickstarter == BASIC__BT__True) {
             // setup kickstarter
             DUST__code__start(&workspace.workspace, stack_size, ((COMPILER__generation_function*)workspace.user_defined_functions.list.buffer.start)[program.entry_point].offset__function_start);
         }

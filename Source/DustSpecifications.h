@@ -7,20 +7,20 @@
 
 /* Specifications */
 // instructions
-typedef ARIZONA__address DUST__cell;
-typedef ARIZONA__u8 DUST__instruction_ID;
-typedef ARIZONA__u8 DUST__flag_ID;
-typedef ARIZONA__u8 DUST__operation_ID;
-typedef ARIZONA__u16 DUST__cell_ID;
-typedef ARIZONA__u64 DUST__instruction_count;
-#define DUST__define__run_forever (ARIZONA__u64)-1
+typedef BASIC__Address DUST__cell;
+typedef BASIC__U8 DUST__instruction_ID;
+typedef BASIC__U8 DUST__flag_ID;
+typedef BASIC__U8 DUST__operation_ID;
+typedef BASIC__U16 DUST__cell_ID;
+typedef BASIC__U64 DUST__instruction_count;
+#define DUST__define__run_forever (BASIC__U64)-1
 #define DUST__define__input_string_max_length 256 // is part of fgets instruction and nothing else
 #define DUST__define__max_allocation_size 0x100000000
 
 // cell related types
-typedef ARIZONA__u64 DUST__cell_count;
+typedef BASIC__U64 DUST__cell_count;
 typedef DUST__cell_count DUST__cell_index;
-typedef ARIZONA__u64 DUST__cell_integer_value;
+typedef BASIC__U64 DUST__cell_integer_value;
 #define DUST__unused_cell_ID 0
 
 // invalids

@@ -7,127 +7,127 @@
 /* Allocations */
 // allocations
 typedef struct DUST__allocations {
-    ARIZONA__list buffers; // ARIZONA__buffer
+    BASIC__List buffers; // BASIC__Buffer
 } DUST__allocations;
 
 // find an allocation
-ARIZONA__list_filled_index DUST__find__allocation(DUST__allocations* allocations, ARIZONA__buffer allocation, ARIZONA__bt* found) {
-    ARIZONA__list_filled_index output = 0;
-    ARIZONA__buffer current;
+BASIC__ListFilledIndex DUST__find__allocation(DUST__allocations* allocations, BASIC__Buffer allocation, BASIC__BT* found) {
+    BASIC__ListFilledIndex output = 0;
+    BASIC__Buffer current;
     
     // setup current
-    current = ARIZONA__calculate__list_current_buffer(&((*allocations).buffers));
+    current = BASIC__Calculate__ListCurrentBuffer(&((*allocations).buffers));
 
     // check for valid allocation
     while (current.start <= current.end) {
         // check one allocation
-        if (ARIZONA__calculate__buffer_addresses_equal(*(ARIZONA__buffer*)current.start, allocation)) {
+        if (BASIC__Calculate__BufferAddressesEqual(*(BASIC__Buffer*)current.start, allocation)) {
             // allocation is valid
-            *found = ARIZONA__bt__true;
+            *found = BASIC__BT__True;
 
             return output;
         }
 
         // next allocation
-        current.start += sizeof(ARIZONA__buffer);
-        output += sizeof(ARIZONA__buffer);
+        current.start += sizeof(BASIC__Buffer);
+        output += sizeof(BASIC__Buffer);
     }
 
     // not valid
-    *found = ARIZONA__bt__false;
+    *found = BASIC__BT__False;
 
     return output;
 }
 
 // add a buffer
-void DUST__remember__allocation(DUST__allocations* allocations, ARIZONA__buffer allocation, ARIZONA__bt* list_error_occured) {
+void DUST__remember__allocation(DUST__allocations* allocations, BASIC__Buffer allocation, BASIC__BT* list_error_occured) {
     // append allocation
-    ARIZONA__list__append__buffer(&((*allocations).buffers), allocation, list_error_occured);
+    BASIC__List__Append__Buffer(&((*allocations).buffers), allocation, list_error_occured);
 
     return;
 }
 
 // remove a buffer
-void DUST__forget__allocation(DUST__allocations* allocations, ARIZONA__buffer allocation, ARIZONA__bt* buffer_did_not_exist) {
-    ARIZONA__bt found = ARIZONA__bt__false;
+void DUST__forget__allocation(DUST__allocations* allocations, BASIC__Buffer allocation, BASIC__BT* buffer_did_not_exist) {
+    BASIC__BT found = BASIC__BT__False;
 
     // find allocation index
-    ARIZONA__list_filled_index start_index = DUST__find__allocation(allocations, allocation, &found);
+    BASIC__ListFilledIndex start_index = DUST__find__allocation(allocations, allocation, &found);
 
     // if found
-    if (found == ARIZONA__bt__true) {
+    if (found == BASIC__BT__True) {
         // erase from list
-        ARIZONA__list__erase__space(&((*allocations).buffers), start_index, start_index + sizeof(ARIZONA__buffer) - 1);
+        BASIC__List__Erase__Space(&((*allocations).buffers), start_index, start_index + sizeof(BASIC__Buffer) - 1);
 
         // set error
-        *buffer_did_not_exist = ARIZONA__bt__false;
+        *buffer_did_not_exist = BASIC__BT__False;
     // not found, so not removed
     } else {
         // set error
-        *buffer_did_not_exist = ARIZONA__bt__true;
+        *buffer_did_not_exist = BASIC__BT__True;
     }
 
     return;
 }
 
 // search for and return a valid allocation buffer from another buffer
-ARIZONA__buffer DUST__search__valid_allocation_from_sub_buffer(DUST__allocations* allocations, ARIZONA__buffer range, ARIZONA__bt* found) {
-    ARIZONA__buffer current;
+BASIC__Buffer DUST__search__valid_allocation_from_sub_buffer(DUST__allocations* allocations, BASIC__Buffer range, BASIC__BT* found) {
+    BASIC__Buffer current;
     
     // setup current
-    current = ARIZONA__calculate__list_current_buffer(&(*allocations).buffers);
+    current = BASIC__Calculate__ListCurrentBuffer(&(*allocations).buffers);
 
     // check for valid allocation range
     while (current.start <= current.end) {
         // check one allocation
-        if (ARIZONA__calculate__buffer_range_in_buffer_range_inclusive(*(ARIZONA__buffer*)current.start, range)) {
+        if (BASIC__Calculate__BufferRangeInBufferRangeInclusive(*(BASIC__Buffer*)current.start, range)) {
             // allocation is valid
-            *found = ARIZONA__bt__true;
-            return *(ARIZONA__buffer*)current.start;
+            *found = BASIC__BT__True;
+            return *(BASIC__Buffer*)current.start;
         }
         
         // next allocation
-        current.start += sizeof(ARIZONA__buffer);
+        current.start += sizeof(BASIC__Buffer);
     }
 
     // allocation not valid
-    *found = ARIZONA__bt__false;
-    return ARIZONA__create_null__buffer();
+    *found = BASIC__BT__False;
+    return BASIC__CreateNull__Buffer();
 }
 
 // check to see if an address is valid
-ARIZONA__bt DUST__check__valid_address_range_in_allocations(ARIZONA__bt catch_addresses, DUST__allocations* allocations, ARIZONA__buffer range) {
-    ARIZONA__buffer current;
+BASIC__BT DUST__check__valid_address_range_in_allocations(BASIC__BT catch_addresses, DUST__allocations* allocations, BASIC__Buffer range) {
+    BASIC__Buffer current;
 
     // check if not catching addresses
-    if (catch_addresses == ARIZONA__bt__false) {
-        return ARIZONA__bt__true;
+    if (catch_addresses == BASIC__BT__False) {
+        return BASIC__BT__True;
     }
     
     // setup current
-    current = ARIZONA__calculate__list_current_buffer(&(*allocations).buffers);
+    current = BASIC__Calculate__ListCurrentBuffer(&(*allocations).buffers);
 
     // check for valid allocation range
     while (current.start <= current.end) {
         // check one allocation
-        if (ARIZONA__calculate__buffer_range_in_buffer_range_inclusive(*(ARIZONA__buffer*)current.start, range)) {
+        if (BASIC__Calculate__BufferRangeInBufferRangeInclusive(*(BASIC__Buffer*)current.start, range)) {
             // allocation is valid
-            return ARIZONA__bt__true;
+            return BASIC__BT__True;
         }
         
         // next allocation
-        current.start += sizeof(ARIZONA__buffer);
+        current.start += sizeof(BASIC__Buffer);
     }
 
-    return ARIZONA__bt__false;
+    return BASIC__BT__False;
 }
 
 // open allocations
-DUST__allocations DUST__open__allocations(ARIZONA__bt* memory_error_occured) {
+DUST__allocations DUST__open__allocations(BASIC__BT* memory_error_occured) {
     DUST__allocations output;
 
     // setup output
-    output.buffers = ARIZONA__open__list(sizeof(ARIZONA__buffer) * 256, memory_error_occured);
+    output.buffers = BASIC__Open__List(sizeof(BASIC__Buffer) * 256, memory_error_occured);
 
     return output;
 }
@@ -135,7 +135,7 @@ DUST__allocations DUST__open__allocations(ARIZONA__bt* memory_error_occured) {
 // close allocations (does NOT clear actual allocations)
 void DUST__close__allocations(DUST__allocations* allocations) {
     // clean up
-    ARIZONA__close__list((*allocations).buffers);
+    BASIC__Close__List((*allocations).buffers);
 
     return;
 }
@@ -146,18 +146,18 @@ void DUST__print__allocations(DUST__allocations allocations) {
     printf("Allocations:\n");
 
     // setup current
-    ARIZONA__current current_allocation = ARIZONA__calculate__current_from_list_filled_index(&allocations.buffers);
+    BASIC__Current current_allocation = BASIC__Calculate__CurrentFromListFilledIndex(&allocations.buffers);
 
     // for each allocation
-    while (ARIZONA__check__current_within_range(current_allocation)) {
+    while (BASIC__Check__CurrentWithinRange(current_allocation)) {
         // get allocation
-        ARIZONA__buffer allocation = *(ARIZONA__buffer*)current_allocation.start;
+        BASIC__Buffer allocation = *(BASIC__Buffer*)current_allocation.start;
 
         // print allocation
         printf("\t[ %lu %lu ] (%li)\n", (DUST__cell_integer_value)allocation.start, (DUST__cell_integer_value)allocation.end, (DUST__cell_integer_value)allocation.end - (DUST__cell_integer_value)allocation.start + 1);
 
         // next allocation
-        current_allocation.start += sizeof(ARIZONA__buffer);
+        current_allocation.start += sizeof(BASIC__Buffer);
     }
 
     return;
@@ -222,35 +222,35 @@ void DUST__set__error_code_cell(DUST__context* context, DUST__et error_code) {
 }
 
 // get flag (value)
-ARIZONA__bt DUST__get__flag_from_context(DUST__context* context, DUST__flag_ID flag_ID) {
-    ARIZONA__u8 masks[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
+BASIC__BT DUST__get__flag_from_context(DUST__context* context, DUST__flag_ID flag_ID) {
+    BASIC__U8 masks[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
 
     // return bit
-    return (ARIZONA__bt)((((ARIZONA__u8*)&((*context).cells[DUST__rt__flags_0]))[flag_ID / 8] & masks[flag_ID % 8]) > 0);
+    return (BASIC__BT)((((BASIC__U8*)&((*context).cells[DUST__rt__flags_0]))[flag_ID / 8] & masks[flag_ID % 8]) > 0);
 }
 
 // set flag (value)
-void DUST__set__flag_in_context(DUST__context* context, DUST__flag_ID flag_ID, ARIZONA__bt value) {
-    ARIZONA__u8 masks[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
+void DUST__set__flag_in_context(DUST__context* context, DUST__flag_ID flag_ID, BASIC__BT value) {
+    BASIC__U8 masks[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
 
     // clear bit
-    ((((ARIZONA__u8*)&((*context).cells[DUST__rt__flags_0]))[flag_ID / 8] &= (~masks[flag_ID % 8])));
+    ((((BASIC__U8*)&((*context).cells[DUST__rt__flags_0]))[flag_ID / 8] &= (~masks[flag_ID % 8])));
 
     // set bit
-    ((ARIZONA__u8*)&((*context).cells[DUST__rt__flags_0]))[flag_ID / 8] |= (value << (flag_ID % 8));
+    ((BASIC__U8*)&((*context).cells[DUST__rt__flags_0]))[flag_ID / 8] |= (value << (flag_ID % 8));
 
     return;
 }
 
 // read item from buffer and advance read address
-ARIZONA__u64 DUST__read_next__buffer_item(DUST__cell* address, ARIZONA__byte_count byte_count) {
-    ARIZONA__u64 output;
+BASIC__U64 DUST__read_next__buffer_item(DUST__cell* address, BASIC__ByteCount byte_count) {
+    BASIC__U64 output;
 
     // read data from buffer
-    output = ARIZONA__read__buffer(*address, byte_count);
+    output = BASIC__Read__Buffer(*address, byte_count);
 
     // advance pointer
-    *address = (ARIZONA__address)(*((u8**)address) + byte_count);
+    *address = (BASIC__Address)(*((u8**)address) + byte_count);
 
     // return data
     return output;
@@ -288,7 +288,7 @@ DUST__cell_ID DUST__read_next__cell_ID(DUST__cell* address) {
 
 /* Setup Alloy Code */
 // create a skeleton context
-DUST__context DUST__setup__context(ARIZONA__buffer program) {
+DUST__context DUST__setup__context(BASIC__Buffer program) {
     DUST__context output;
 
     // setup program and execution cells
@@ -304,49 +304,49 @@ DUST__context DUST__setup__context(ARIZONA__buffer program) {
 void DUST__run__context(DUST__allocations* allocations, DUST__context* context, DUST__instruction_count instruction_count);
 
 // check compiler instruction inputs
-ARIZONA__bt COMPILER__check__valid_compilation_instruction_inputs(DUST__allocations* allocations, ARIZONA__bt catch_addresses, ARIZONA__buffer input_buffer) {
+BASIC__BT COMPILER__check__valid_compilation_instruction_inputs(DUST__allocations* allocations, BASIC__BT catch_addresses, BASIC__Buffer input_buffer) {
     // don't validate if catch addresses is disabled
-    if (catch_addresses == ARIZONA__bt__false) {
+    if (catch_addresses == BASIC__BT__False) {
         // ignore validation
-        return ARIZONA__bt__true;
+        return BASIC__BT__True;
     }
 
     // check for valid buffer of buffers
     // check for allocation
-    if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, input_buffer) == ARIZONA__bt__false) {
+    if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, input_buffer) == BASIC__BT__False) {
         // invalid
-        return ARIZONA__bt__false;
+        return BASIC__BT__False;
     }
 
     // check for valid buffer of buffers
     // check size
-    if ((ARIZONA__calculate__buffer_length(input_buffer) % sizeof(ARIZONA__buffer)) != 0) {
+    if ((BASIC__Calculate__BufferLength(input_buffer) % sizeof(BASIC__Buffer)) != 0) {
         // invalid
-        return ARIZONA__bt__false;
+        return BASIC__BT__False;
     }
 
     // check each user code buffer for address validity
     // setup current
-    ARIZONA__current current = input_buffer;
+    BASIC__Current current = input_buffer;
 
     // for each sub buffer
-    while (ARIZONA__check__current_within_range(current) == ARIZONA__bt__true) {
+    while (BASIC__Check__CurrentWithinRange(current) == BASIC__BT__True) {
         // get allocation
-        ARIZONA__buffer temp_buffer = *(ARIZONA__buffer*)current.start;
+        BASIC__Buffer temp_buffer = *(BASIC__Buffer*)current.start;
 
         // validate buffer
-        ARIZONA__bt valid = DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, temp_buffer);
-        if (valid == ARIZONA__bt__false) {
+        BASIC__BT valid = DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, temp_buffer);
+        if (valid == BASIC__BT__False) {
             // invalid buffer
-            return ARIZONA__bt__false;
+            return BASIC__BT__False;
         }
 
         // next allocation
-        current.start += sizeof(ARIZONA__buffer);
+        current.start += sizeof(BASIC__Buffer);
     }
 
     // no issues found, validated
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
 // process operation (assumes flag was checked)
@@ -561,7 +561,7 @@ DUST__nit DUST__run__operation(DUST__context* context, DUST__ot operation_type, 
         temp_result = (DUST__cell_integer_value)DUST__get__cell_from_context(context, output_0); // output flag
 
         // 'or' flags into new flag
-        DUST__set__flag_in_context(context, temp_result, (ARIZONA__bt)(DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_0) | DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_1)));
+        DUST__set__flag_in_context(context, temp_result, (BASIC__BT)(DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_0) | DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_1)));
 
         break;
     // flag invert
@@ -571,7 +571,7 @@ DUST__nit DUST__run__operation(DUST__context* context, DUST__ot operation_type, 
         temp_result = (DUST__cell_integer_value)DUST__get__cell_from_context(context, output_0); // output flag
 
         // invert flag
-        DUST__set__flag_in_context(context, temp_result, (ARIZONA__bt)!(DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_0)));
+        DUST__set__flag_in_context(context, temp_result, (BASIC__BT)!(DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_0)));
 
         break;
     // flag and
@@ -582,7 +582,7 @@ DUST__nit DUST__run__operation(DUST__context* context, DUST__ot operation_type, 
         temp_result = (DUST__cell_integer_value)DUST__get__cell_from_context(context, output_0); // output flag
 
         // 'and' flags into new flag
-        DUST__set__flag_in_context(context, temp_result, (ARIZONA__bt)(DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_0) & DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_1)));
+        DUST__set__flag_in_context(context, temp_result, (BASIC__BT)(DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_0) & DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_1)));
 
         break;
     // flag xor
@@ -593,7 +593,7 @@ DUST__nit DUST__run__operation(DUST__context* context, DUST__ot operation_type, 
         temp_result = (DUST__cell_integer_value)DUST__get__cell_from_context(context, output_0); // output flag
 
         // 'xor' flags into new flag
-        DUST__set__flag_in_context(context, temp_result, (ARIZONA__bt)(DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_0) != DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_1)));
+        DUST__set__flag_in_context(context, temp_result, (BASIC__BT)(DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_0) != DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_1)));
 
         break;
     // flag get
@@ -602,7 +602,7 @@ DUST__nit DUST__run__operation(DUST__context* context, DUST__ot operation_type, 
         temp_input_0 = (DUST__cell_integer_value)DUST__get__cell_from_context(context, input_0); // flag address
 
         // get flag
-        DUST__set__cell_by_address(DUST__get__cell_address_from_context(context, output_0), (DUST__cell)(ARIZONA__u64)(DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_0) > 0));
+        DUST__set__cell_by_address(DUST__get__cell_address_from_context(context, output_0), (DUST__cell)(BASIC__U64)(DUST__get__flag_from_context(context, (DUST__flag_ID)temp_input_0) > 0));
 
         break;
     // flag set
@@ -612,7 +612,7 @@ DUST__nit DUST__run__operation(DUST__context* context, DUST__ot operation_type, 
         temp_result = (DUST__cell_integer_value)DUST__get__cell_from_context(context, output_0); // destination flag ID
 
         // set flag
-        DUST__set__flag_in_context(context, (DUST__flag_ID)temp_result, (ARIZONA__bt)temp_input_0);
+        DUST__set__flag_in_context(context, (DUST__flag_ID)temp_result, (BASIC__BT)temp_input_0);
 
         break;
     // operation ID was invalid
@@ -630,7 +630,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
     DUST__cell* execution_read_address;
 
     // address catching toggle
-    ARIZONA__bt catch_addresses;
+    BASIC__BT catch_addresses;
 
     // instruction ID
     DUST__it instruction_ID;
@@ -651,59 +651,59 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
     DUST__cell_ID request_memory__allocation_size;
     DUST__cell_ID request_memory__allocation_start;
     DUST__cell_ID request_memory__allocation_end;
-    ARIZONA__buffer request_memory__allocation;
-    ARIZONA__bt request_memory__buffer_appending_error = ARIZONA__bt__false;
+    BASIC__Buffer request_memory__allocation;
+    BASIC__BT request_memory__buffer_appending_error = BASIC__BT__False;
 
     // return memory temps
     DUST__cell_ID return_memory__allocation_start;
     DUST__cell_ID return_memory__allocation_end;
-    ARIZONA__buffer return_memory__allocation;
-    ARIZONA__bt return_memory__allocation_does_not_exist = ARIZONA__bt__false;
+    BASIC__Buffer return_memory__allocation;
+    BASIC__BT return_memory__allocation_does_not_exist = BASIC__BT__False;
 
     // address to cell temps
     DUST__flag_ID address_to_cell__flag_ID;
-    ARIZONA__length address_to_cell__source_cell_ID;
-    ARIZONA__length address_to_cell__byte_count_cell_ID;
-    ARIZONA__length address_to_cell__destination_cell_ID;
+    BASIC__Length address_to_cell__source_cell_ID;
+    BASIC__Length address_to_cell__byte_count_cell_ID;
+    BASIC__Length address_to_cell__destination_cell_ID;
 
     // cell to address temps
     DUST__flag_ID cell_to_address__flag_ID;
-    ARIZONA__length cell_to_address__source_cell_ID;
-    ARIZONA__length cell_to_address__byte_count_cell_ID;
-    ARIZONA__length cell_to_address__destination_cell_ID;
+    BASIC__Length cell_to_address__source_cell_ID;
+    BASIC__Length cell_to_address__byte_count_cell_ID;
+    BASIC__Length cell_to_address__destination_cell_ID;
 
     // file to buffer temps
     DUST__cell_ID file_to_buffer__file_name_start;
     DUST__cell_ID file_to_buffer__file_name_end;
     DUST__cell_ID file_to_buffer__file_data_start;
     DUST__cell_ID file_to_buffer__file_data_end;
-    ARIZONA__buffer file_to_buffer__file_name;
-    ARIZONA__buffer file_to_buffer__file_data;
-    ARIZONA__bt file_to_buffer__buffer_appending_error = ARIZONA__bt__false;
+    BASIC__Buffer file_to_buffer__file_name;
+    BASIC__Buffer file_to_buffer__file_data;
+    BASIC__BT file_to_buffer__buffer_appending_error = BASIC__BT__False;
 
     // buffer to file temps
     DUST__cell_ID buffer_to_file__file_data_start;
     DUST__cell_ID buffer_to_file__file_data_end;
     DUST__cell_ID buffer_to_file__file_name_start;
     DUST__cell_ID buffer_to_file__file_name_end;
-    ARIZONA__buffer buffer_to_file__file_data;
-    ARIZONA__buffer buffer_to_file__file_name;
-    ARIZONA__bt buffer_to_file__error = ARIZONA__bt__false;
+    BASIC__Buffer buffer_to_file__file_data;
+    BASIC__Buffer buffer_to_file__file_name;
+    BASIC__BT buffer_to_file__error = BASIC__BT__False;
 
     // delete file temps
     DUST__cell_ID delete_file__file_path_start;
     DUST__cell_ID delete_file__file_path_end;
-    ARIZONA__buffer delete_file__file_path;
-    ARIZONA__bt delete_file__error = ARIZONA__bt__false;
+    BASIC__Buffer delete_file__file_path;
+    BASIC__BT delete_file__error = BASIC__BT__False;
 
     // buffer to buffer temps
     DUST__cell_ID buffer_to_buffer__source_start;
     DUST__cell_ID buffer_to_buffer__source_end;
     DUST__cell_ID buffer_to_buffer__destination_start;
     DUST__cell_ID buffer_to_buffer__destination_end;
-    ARIZONA__buffer buffer_to_buffer__source;
-    ARIZONA__buffer buffer_to_buffer__destination;
-    ARIZONA__bt buffer_to_buffer__error = ARIZONA__bt__false;
+    BASIC__Buffer buffer_to_buffer__source;
+    BASIC__Buffer buffer_to_buffer__destination;
+    BASIC__BT buffer_to_buffer__error = BASIC__BT__False;
 
     // compile temps
     DUST__cell_ID compile__user_code_buffers_buffer_start;
@@ -721,11 +721,11 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
     DUST__cell_ID compile__error__character_location__file_index;
     DUST__cell_ID compile__error__character_location__line_number;
     DUST__cell_ID compile__error__character_location__character_index;
-    ARIZONA__buffer compile__output_program;
-    ARIZONA__buffer compile__debug_information;
-    ARIZONA__buffer compile__output_error_message;
+    BASIC__Buffer compile__output_program;
+    BASIC__Buffer compile__debug_information;
+    BASIC__Buffer compile__output_error_message;
     COMPILER__error compile__error;
-    ARIZONA__bt compile__buffer_appending_error = ARIZONA__bt__false;
+    BASIC__BT compile__buffer_appending_error = BASIC__BT__False;
 
     // run temps
     DUST__cell_ID run__context_buffer_start;
@@ -743,10 +743,10 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
     // debug fgets temps
     DUST__cell_ID debug__fgets__buffer_address_start;
     DUST__cell_ID debug__fgets__buffer_address_end;
-    ARIZONA__u8 debug__fgets__temporary_string[DUST__define__input_string_max_length];
-    ARIZONA__buffer debug__fgets__buffer;
-    ARIZONA__length debug__fgets__buffer_length;
-    ARIZONA__bt debug__fgets__buffer_appending_error = ARIZONA__bt__false;
+    BASIC__U8 debug__fgets__temporary_string[DUST__define__input_string_max_length];
+    BASIC__Buffer debug__fgets__buffer;
+    BASIC__Length debug__fgets__buffer_length;
+    BASIC__BT debug__fgets__buffer_appending_error = BASIC__BT__False;
 
     // debug mark data section temps
     DUST__cell debug__mark_data_section__section_length;
@@ -761,21 +761,21 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
     // debug search for allocation
     DUST__cell_ID search_for_allocation__source_buffer_start;
     DUST__cell_ID search_for_allocation__source_buffer_end;
-    ARIZONA__buffer search_for_allocation__source_buffer;
+    BASIC__Buffer search_for_allocation__source_buffer;
     DUST__cell_ID search_for_allocation__was_found;
-    ARIZONA__bt search_for_allocation__was_found_boolean;
+    BASIC__BT search_for_allocation__was_found_boolean;
     DUST__cell_ID search_for_allocation__found_buffer_start;
     DUST__cell_ID search_for_allocation__found_buffer_end;
-    ARIZONA__buffer search_for_allocation__found_buffer;
+    BASIC__Buffer search_for_allocation__found_buffer;
 
     // setup address catcher toggle
-    catch_addresses = (ARIZONA__bt)(ARIZONA__u64)DUST__get__cell_from_context(context, DUST__rt__address_catch_toggle);
+    catch_addresses = (BASIC__BT)(BASIC__U64)DUST__get__cell_from_context(context, DUST__rt__address_catch_toggle);
 
     // setup execution read address
     execution_read_address = DUST__get__cell_address_from_context(context, DUST__rt__program_current_address);
 
     // check for no more instructions
-    if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, ARIZONA__create__buffer((*context).cells[DUST__rt__program_current_address], (*context).cells[DUST__rt__program_current_address] + sizeof(DUST__it) - 1)) == ARIZONA__bt__false) {
+    if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, BASIC__Create__Buffer((*context).cells[DUST__rt__program_current_address], (*context).cells[DUST__rt__program_current_address] + sizeof(DUST__it) - 1)) == BASIC__BT__False) {
         // set error code
         DUST__set__error_code_cell(context, DUST__et__program_ran_out_of_instructions);
 
@@ -787,7 +787,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
     instruction_ID = (DUST__it)DUST__read_next__instruction_ID(execution_read_address);
 
     // check for no more instruction parameters
-    if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, ARIZONA__create__buffer((*context).cells[DUST__rt__program_current_address], (*context).cells[DUST__rt__program_current_address] + DUST__convert__it_to_ilt(instruction_ID) - sizeof(DUST__it) - 1)) == ARIZONA__bt__false) {
+    if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, BASIC__Create__Buffer((*context).cells[DUST__rt__program_current_address], (*context).cells[DUST__rt__program_current_address] + DUST__convert__it_to_ilt(instruction_ID) - sizeof(DUST__it) - 1)) == BASIC__BT__False) {
         // set error code
         DUST__set__error_code_cell(context, DUST__et__program_ran_out_of_instruction_parameters);
 
@@ -796,7 +796,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
     }
 
     // DEBUG
-    // printf("[%lu]: instruction_ID: %lu\n", (ARIZONA__u64)(*execution_read_address) - 1, (ARIZONA__u64)instruction_ID);
+    // printf("[%lu]: instruction_ID: %lu\n", (BASIC__U64)(*execution_read_address) - 1, (BASIC__U64)instruction_ID);
 
     // check for valid instruction ID
     if (instruction_ID >= DUST__it__COUNT) {
@@ -834,7 +834,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         operate__output_cell_ID_0 = DUST__read_next__cell_ID(execution_read_address);
 
         // if flag enabled
-        if (DUST__get__flag_from_context(context, operate__flag_ID) == ARIZONA__bt__true) {
+        if (DUST__get__flag_from_context(context, operate__flag_ID) == BASIC__BT__True) {
             // perform operation
             return DUST__run__operation(context, (DUST__ot)operate__operation_ID, operate__input_cell_ID_0, operate__input_cell_ID_1, operate__input_cell_ID_2, operate__output_cell_ID_0);
         }
@@ -848,32 +848,32 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         request_memory__allocation_end = DUST__read_next__cell_ID(execution_read_address);
 
         // do action
-        if ((ARIZONA__length)(*context).cells[request_memory__allocation_size] <= DUST__define__max_allocation_size) {
+        if ((BASIC__Length)(*context).cells[request_memory__allocation_size] <= DUST__define__max_allocation_size) {
             // allocate
-            request_memory__allocation = ARIZONA__open__buffer((ARIZONA__length)(*context).cells[request_memory__allocation_size]);
+            request_memory__allocation = BASIC__Open__Buffer((BASIC__Length)(*context).cells[request_memory__allocation_size]);
         } else {
             // set buffer
-            request_memory__allocation = ARIZONA__create_null__buffer();
+            request_memory__allocation = BASIC__CreateNull__Buffer();
             
             // set internal error
             DUST__set__error_code_cell(context, DUST__et__invalid_allocation__requested_memory_too_large);
         }
 
         // add allocation if successful
-        if (ARIZONA__check__empty_buffer(request_memory__allocation) == ARIZONA__bt__false) {
+        if (BASIC__Check__EmptyBuffer(request_memory__allocation) == BASIC__BT__False) {
             // remember allocation
             DUST__remember__allocation(allocations, request_memory__allocation, &request_memory__buffer_appending_error);
 
             // if buffer could not be added
-            if (request_memory__buffer_appending_error == ARIZONA__bt__true) {
+            if (request_memory__buffer_appending_error == BASIC__BT__True) {
                 // set internal error
                 DUST__set__error_code_cell(context, DUST__et__internal_allocation_tracking_error__could_not_record_buffer);
 
                 // free buffer since it could not be safely added and is thus useless
-                ARIZONA__close__buffer(request_memory__allocation);
+                BASIC__Close__Buffer(request_memory__allocation);
 
                 // setup empty buffer
-                request_memory__allocation = ARIZONA__create_null__buffer();
+                request_memory__allocation = BASIC__CreateNull__Buffer();
             }
         }
 
@@ -896,9 +896,9 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         DUST__forget__allocation(allocations, return_memory__allocation, &return_memory__allocation_does_not_exist);
 
         // if allocation existed
-        if (return_memory__allocation_does_not_exist == ARIZONA__bt__false) {
+        if (return_memory__allocation_does_not_exist == BASIC__BT__False) {
             // deallocate
-            ARIZONA__close__buffer(return_memory__allocation);
+            BASIC__Close__Buffer(return_memory__allocation);
         // allocation did not exist
         } else {
             // set error
@@ -915,11 +915,11 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         address_to_cell__destination_cell_ID = DUST__read_next__cell_ID(execution_read_address);
 
         // if valid address range
-        if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, ARIZONA__create__buffer((ARIZONA__address)(*context).cells[address_to_cell__source_cell_ID], (ARIZONA__address)(*context).cells[address_to_cell__source_cell_ID] + (((ARIZONA__length)(*context).cells[address_to_cell__byte_count_cell_ID])) - 1))) {
+        if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, BASIC__Create__Buffer((BASIC__Address)(*context).cells[address_to_cell__source_cell_ID], (BASIC__Address)(*context).cells[address_to_cell__source_cell_ID] + (((BASIC__Length)(*context).cells[address_to_cell__byte_count_cell_ID])) - 1))) {
             // if flag enabled
-            if (DUST__get__flag_from_context(context, address_to_cell__flag_ID) == ARIZONA__bt__true) {
+            if (DUST__get__flag_from_context(context, address_to_cell__flag_ID) == BASIC__BT__True) {
                 // read data into cell
-                (*context).cells[address_to_cell__destination_cell_ID] = (DUST__cell)ARIZONA__read__buffer((ARIZONA__address)(*context).cells[address_to_cell__source_cell_ID], ((ARIZONA__length)(*context).cells[address_to_cell__byte_count_cell_ID]));
+                (*context).cells[address_to_cell__destination_cell_ID] = (DUST__cell)BASIC__Read__Buffer((BASIC__Address)(*context).cells[address_to_cell__source_cell_ID], ((BASIC__Length)(*context).cells[address_to_cell__byte_count_cell_ID]));
             }
         // invalid address range
         } else {
@@ -927,7 +927,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
             DUST__set__error_code_cell(context, DUST__et__invalid_address_range);
 
             // setup blank value
-            (*context).cells[address_to_cell__destination_cell_ID] = ARIZONA__define__null_address;
+            (*context).cells[address_to_cell__destination_cell_ID] = BASIC__Define__NullAddress;
         }
 
         break;
@@ -940,11 +940,11 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         cell_to_address__destination_cell_ID = DUST__read_next__cell_ID(execution_read_address);
 
         // if valid address range
-        if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, ARIZONA__create__buffer((*context).cells[cell_to_address__destination_cell_ID], (*context).cells[cell_to_address__destination_cell_ID] + (((ARIZONA__length)(*context).cells[cell_to_address__byte_count_cell_ID])) - 1))) {
+        if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, BASIC__Create__Buffer((*context).cells[cell_to_address__destination_cell_ID], (*context).cells[cell_to_address__destination_cell_ID] + (((BASIC__Length)(*context).cells[cell_to_address__byte_count_cell_ID])) - 1))) {
             // if flag enabled
-            if (DUST__get__flag_from_context(context, cell_to_address__flag_ID) == ARIZONA__bt__true) {
+            if (DUST__get__flag_from_context(context, cell_to_address__flag_ID) == BASIC__BT__True) {
                 // write data to an address
-                ARIZONA__write__buffer((ARIZONA__u64)(*context).cells[cell_to_address__source_cell_ID], ((ARIZONA__length)(*context).cells[cell_to_address__byte_count_cell_ID]), (*context).cells[cell_to_address__destination_cell_ID]);
+                BASIC__Write__Buffer((BASIC__U64)(*context).cells[cell_to_address__source_cell_ID], ((BASIC__Length)(*context).cells[cell_to_address__byte_count_cell_ID]), (*context).cells[cell_to_address__destination_cell_ID]);
             }
         // invalid address range
         } else {
@@ -966,10 +966,10 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         file_to_buffer__file_name.end = (*context).cells[file_to_buffer__file_name_end];
 
         // get data from file
-        file_to_buffer__file_data = ARIZONA__move__file_to_buffer(file_to_buffer__file_name);
+        file_to_buffer__file_data = BASIC__Move__FileToBuffer(file_to_buffer__file_name);
 
         // check for errors
-        if (file_to_buffer__file_data.start == ARIZONA__define__null_address) {
+        if (file_to_buffer__file_data.start == BASIC__Define__NullAddress) {
             // set error
             DUST__set__error_code_cell(context, DUST__et__file_not_found);
         // append buffer as valid allocation
@@ -978,15 +978,15 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
             DUST__remember__allocation(allocations, file_to_buffer__file_data, &file_to_buffer__buffer_appending_error);
 
             // if buffer could not be added
-            if (file_to_buffer__buffer_appending_error == ARIZONA__bt__true) {
+            if (file_to_buffer__buffer_appending_error == BASIC__BT__True) {
                 // set internal error
                 DUST__set__error_code_cell(context, DUST__et__internal_allocation_tracking_error__could_not_record_buffer);
 
                 // free buffer since it could not be safely added and is thus useless
-                ARIZONA__close__buffer(file_to_buffer__file_data);
+                BASIC__Close__Buffer(file_to_buffer__file_data);
 
                 // setup empty buffer
-                file_to_buffer__file_data = ARIZONA__create_null__buffer();
+                file_to_buffer__file_data = BASIC__CreateNull__Buffer();
             }
         }
 
@@ -1012,10 +1012,10 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         // if source allocations exists
         if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, buffer_to_file__file_data) && DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, buffer_to_file__file_name)) {
             // create file
-            ARIZONA__move__buffer_to_file(&buffer_to_file__error, buffer_to_file__file_name, buffer_to_file__file_data);
+            BASIC__Move__BufferToFile(&buffer_to_file__error, buffer_to_file__file_name, buffer_to_file__file_data);
 
             // check for errors
-            if (buffer_to_file__error == ARIZONA__bt__true) {
+            if (buffer_to_file__error == BASIC__BT__True) {
                 // set error
                 DUST__set__error_code_cell(context, DUST__et__file_not_created);
             }
@@ -1037,10 +1037,10 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         delete_file__file_path.end = (*context).cells[delete_file__file_path_end];
 
         // remove file
-        ARIZONA__delete__file(&delete_file__error, delete_file__file_path);
+        BASIC__Delete__File(&delete_file__error, delete_file__file_path);
 
         // check for error
-        if (delete_file__error == ARIZONA__bt__true) {
+        if (delete_file__error == BASIC__BT__True) {
             // set error
             DUST__set__error_code_cell(context, DUST__et__file_not_found);
         }
@@ -1063,10 +1063,10 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         // if both allocations exist
         if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, buffer_to_buffer__source) && DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, buffer_to_buffer__destination)) {
             // perform copy
-            ARIZONA__copy__buffer(buffer_to_buffer__source, buffer_to_buffer__destination, &buffer_to_buffer__error);
+            BASIC__Copy__Buffer(buffer_to_buffer__source, buffer_to_buffer__destination, &buffer_to_buffer__error);
 
             // check for error
-            if (buffer_to_buffer__error == ARIZONA__bt__true) {
+            if (buffer_to_buffer__error == BASIC__BT__True) {
                 DUST__set__error_code_cell(context, DUST__et__buffer_to_buffer__buffers_are_different_sizes);
             }
         // if one allocation does not exist
@@ -1093,10 +1093,10 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         // if both allocations exist
         if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, buffer_to_buffer__source) && DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, buffer_to_buffer__destination)) {
             // perform copy
-            ARIZONA__copy__buffer__backwards(buffer_to_buffer__source, buffer_to_buffer__destination, &buffer_to_buffer__error);
+            BASIC__Copy__Buffer__Backwards(buffer_to_buffer__source, buffer_to_buffer__destination, &buffer_to_buffer__error);
 
             // check for error
-            if (buffer_to_buffer__error == ARIZONA__bt__true) {
+            if (buffer_to_buffer__error == BASIC__BT__True) {
                 DUST__set__error_code_cell(context, DUST__et__buffer_to_buffer__buffers_are_different_sizes);
             }
         // if one allocation does not exist
@@ -1130,27 +1130,27 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
 
         // validate input buffers
         // validate
-        ARIZONA__bt compile__valid_inputs = COMPILER__check__valid_compilation_instruction_inputs(
+        BASIC__BT compile__valid_inputs = COMPILER__check__valid_compilation_instruction_inputs(
             allocations,
             catch_addresses,
-            ARIZONA__create__buffer(
+            BASIC__Create__Buffer(
                 (*context).cells[compile__user_code_buffers_buffer_start],
                 (*context).cells[compile__user_code_buffers_buffer_end]
             )
         );
 
         // if valid
-        if (compile__valid_inputs == ARIZONA__bt__true) {
+        if (compile__valid_inputs == BASIC__BT__True) {
             // run compiler
             COMPILER__compile__files(
-                ARIZONA__create__buffer(
+                BASIC__Create__Buffer(
                     (*context).cells[compile__user_code_buffers_buffer_start],
                     (*context).cells[compile__user_code_buffers_buffer_end]
                 ),
-                (ARIZONA__bt)(DUST__cell_integer_value)(*context).cells[compile__include_standard],
-                (ARIZONA__bt)(DUST__cell_integer_value)(*context).cells[compile__generate_kickstarter],
-                (ARIZONA__bt)(DUST__cell_integer_value)(*context).cells[compile__debug_enabled],
-                (ARIZONA__bt)(DUST__cell_integer_value)(*context).cells[compile__debug_enabled],
+                (BASIC__BT)(DUST__cell_integer_value)(*context).cells[compile__include_standard],
+                (BASIC__BT)(DUST__cell_integer_value)(*context).cells[compile__generate_kickstarter],
+                (BASIC__BT)(DUST__cell_integer_value)(*context).cells[compile__debug_enabled],
+                (BASIC__BT)(DUST__cell_integer_value)(*context).cells[compile__debug_enabled],
                 &compile__output_program,
                 &compile__debug_information,
                 &compile__error
@@ -1161,14 +1161,14 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
             DUST__set__error_code_cell(context, DUST__et__compile__invalid_input_configuration);
 
             // zero out everything
-            (*context).cells[compile__output_start] = ARIZONA__define__null_address;
-            (*context).cells[compile__output_end] = ARIZONA__define__null_address;
-            (*context).cells[compile__error__occured] = (DUST__cell)(DUST__cell_integer_value)ARIZONA__bt__true;
-            (*context).cells[compile__error__message_start] = ARIZONA__define__null_address;
-            (*context).cells[compile__error__message_end] = ARIZONA__define__null_address;
-            (*context).cells[compile__error__character_location__file_index] = (DUST__cell)ARIZONA__define__null_file_index_ID;
-            (*context).cells[compile__error__character_location__line_number] = (DUST__cell)ARIZONA__define__null_address;
-            (*context).cells[compile__error__character_location__character_index] = (DUST__cell)ARIZONA__define__null_address;
+            (*context).cells[compile__output_start] = BASIC__Define__NullAddress;
+            (*context).cells[compile__output_end] = BASIC__Define__NullAddress;
+            (*context).cells[compile__error__occured] = (DUST__cell)(DUST__cell_integer_value)BASIC__BT__True;
+            (*context).cells[compile__error__message_start] = BASIC__Define__NullAddress;
+            (*context).cells[compile__error__message_end] = BASIC__Define__NullAddress;
+            (*context).cells[compile__error__character_location__file_index] = (DUST__cell)BASIC__Define__NullFileIndexID;
+            (*context).cells[compile__error__character_location__line_number] = (DUST__cell)BASIC__Define__NullAddress;
+            (*context).cells[compile__error__character_location__character_index] = (DUST__cell)BASIC__Define__NullAddress;
 
             break;
         }
@@ -1177,25 +1177,25 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         compile__output_error_message = compile__error.message;
 
         // check if program was created
-        if (COMPILER__check__error_occured(&compile__error) == ARIZONA__bt__false) {
+        if (COMPILER__check__error_occured(&compile__error) == BASIC__BT__False) {
             // add new buffer to allocations
             DUST__remember__allocation(allocations, compile__output_program, &compile__buffer_appending_error);
 
             // if buffer could not be added
-            if (compile__buffer_appending_error == ARIZONA__bt__true) {
+            if (compile__buffer_appending_error == BASIC__BT__True) {
                 // set internal error
                 DUST__set__error_code_cell(context, DUST__et__internal_allocation_tracking_error__could_not_record_buffer);
 
                 // free buffer since it could not be safely added and is thus useless
-                ARIZONA__close__buffer(compile__output_program);
+                BASIC__Close__Buffer(compile__output_program);
 
                 // setup empty buffer
-                compile__output_program = ARIZONA__create_null__buffer();
+                compile__output_program = BASIC__CreateNull__Buffer();
             }
         // program was not created
         } else {
             // setup empty buffer
-            compile__output_program = ARIZONA__create_null__buffer();
+            compile__output_program = BASIC__CreateNull__Buffer();
 
             // set error code
             DUST__set__error_code_cell(context, DUST__et__compile__compilation_error);
@@ -1204,15 +1204,15 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
             DUST__remember__allocation(allocations, compile__output_error_message, &compile__buffer_appending_error);
 
             // if buffer could not be added
-            if (compile__buffer_appending_error == ARIZONA__bt__true) {
+            if (compile__buffer_appending_error == BASIC__BT__True) {
                 // set internal error
                 DUST__set__error_code_cell(context, DUST__et__internal_allocation_tracking_error__could_not_record_buffer);
 
                 // free buffer since it could not be safely added and is thus useless
-                ARIZONA__close__buffer(compile__output_error_message);
+                BASIC__Close__Buffer(compile__output_error_message);
 
                 // setup empty buffer
-                compile__output_error_message = ARIZONA__create_null__buffer();
+                compile__output_error_message = BASIC__CreateNull__Buffer();
             }
         }
 
@@ -1238,7 +1238,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         run__context_buffer_end = run__context_buffer_end;
 
         // if context buffer is valid
-        if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, ARIZONA__create__buffer((DUST__context*)(*context).cells[run__context_buffer_start], (DUST__context*)(*context).cells[run__context_buffer_end]))) {
+        if (DUST__check__valid_address_range_in_allocations(catch_addresses, allocations, BASIC__Create__Buffer((DUST__context*)(*context).cells[run__context_buffer_start], (DUST__context*)(*context).cells[run__context_buffer_end]))) {
             // run context
             DUST__run__context(allocations, (DUST__context*)(*context).cells[run__context_buffer_start], (u64)(*context).cells[run__instruction_count]);
         // error
@@ -1281,7 +1281,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         debug__fgets__buffer_address_end = DUST__read_next__cell_ID(execution_read_address);
 
         // zero out temporaries
-        for (ARIZONA__length i = 0; i < DUST__define__input_string_max_length; i++) {
+        for (BASIC__Length i = 0; i < DUST__define__input_string_max_length; i++) {
             // zero out character
             debug__fgets__temporary_string[i] = 0;
         }
@@ -1297,29 +1297,29 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         }
 
         // create buffer based on string length
-        debug__fgets__buffer = ARIZONA__open__buffer(debug__fgets__buffer_length);
+        debug__fgets__buffer = BASIC__Open__Buffer(debug__fgets__buffer_length);
 
         // if buffer is not empty
-        if (ARIZONA__check__empty_buffer(debug__fgets__buffer) == ARIZONA__bt__false) {
+        if (BASIC__Check__EmptyBuffer(debug__fgets__buffer) == BASIC__BT__False) {
             // copy data into buffer
-            for (ARIZONA__u64 i = 0; i < debug__fgets__buffer_length; i++) {
+            for (BASIC__U64 i = 0; i < debug__fgets__buffer_length; i++) {
                 // write character
-                ARIZONA__write__buffer((u8)debug__fgets__temporary_string[i], sizeof(ARIZONA__u8), (ARIZONA__u8*)debug__fgets__buffer.start + (i * sizeof(ARIZONA__u8)));
+                BASIC__Write__Buffer((u8)debug__fgets__temporary_string[i], sizeof(BASIC__U8), (BASIC__U8*)debug__fgets__buffer.start + (i * sizeof(BASIC__U8)));
             }
 
             // remember allocation
             DUST__remember__allocation(allocations, debug__fgets__buffer, &debug__fgets__buffer_appending_error);
 
             // if buffer could not be added
-            if (debug__fgets__buffer_appending_error == ARIZONA__bt__true) {
+            if (debug__fgets__buffer_appending_error == BASIC__BT__True) {
                 // set internal error
                 DUST__set__error_code_cell(context, DUST__et__internal_allocation_tracking_error__could_not_record_buffer);
 
                 // free buffer since it could not be safely added and is thus useless
-                ARIZONA__close__buffer(debug__fgets__buffer);
+                BASIC__Close__Buffer(debug__fgets__buffer);
 
                 // setup empty buffer
-                debug__fgets__buffer = ARIZONA__create_null__buffer();
+                debug__fgets__buffer = BASIC__CreateNull__Buffer();
             }
         }
 
@@ -1334,7 +1334,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         debug__mark_data_section__section_length = DUST__read_next__cell(execution_read_address);
 
         // skip over data section
-        (*context).cells[DUST__rt__program_current_address] = (ARIZONA__address)((u64)(*context).cells[DUST__rt__program_current_address] + (u64)debug__mark_data_section__section_length);
+        (*context).cells[DUST__rt__program_current_address] = (BASIC__Address)((u64)(*context).cells[DUST__rt__program_current_address] + (u64)debug__mark_data_section__section_length);
 
         break;
     // mark section of code
@@ -1374,7 +1374,7 @@ DUST__nit DUST__run__instruction(DUST__allocations* allocations, DUST__context* 
         search_for_allocation__found_buffer = DUST__search__valid_allocation_from_sub_buffer(allocations, search_for_allocation__source_buffer, &search_for_allocation__was_found_boolean);
 
         // pass outputs
-        (*context).cells[search_for_allocation__was_found] = (DUST__cell)(ARIZONA__u64)search_for_allocation__was_found_boolean;
+        (*context).cells[search_for_allocation__was_found] = (DUST__cell)(BASIC__U64)search_for_allocation__was_found_boolean;
         (*context).cells[search_for_allocation__found_buffer_start] = search_for_allocation__found_buffer.start;
         (*context).cells[search_for_allocation__found_buffer_end] = search_for_allocation__found_buffer.end;
 

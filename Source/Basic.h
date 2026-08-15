@@ -9,56 +9,56 @@
 
 /* Define */
 // types
-typedef uint8_t ARIZONA__u8;
-typedef uint16_t ARIZONA__u16;
-typedef uint32_t ARIZONA__u32;
-typedef uint64_t ARIZONA__u64;
-typedef int8_t ARIZONA__s8;
-typedef int16_t ARIZONA__s16;
-typedef int32_t ARIZONA__s32;
-typedef int64_t ARIZONA__s64;
+typedef uint8_t BASIC__U8;
+typedef uint16_t BASIC__U16;
+typedef uint32_t BASIC__U32;
+typedef uint64_t BASIC__U64;
+typedef int8_t BASIC__S8;
+typedef int16_t BASIC__S16;
+typedef int32_t BASIC__S32;
+typedef int64_t BASIC__S64;
 
 // aliases
-typedef ARIZONA__u8 u8;
-typedef ARIZONA__u16 u16;
-typedef ARIZONA__u32 u32;
-typedef ARIZONA__u64 u64;
-typedef ARIZONA__s8 s8;
-typedef ARIZONA__s16 s16;
-typedef ARIZONA__s32 s32;
-typedef ARIZONA__s64 s64;
+typedef BASIC__U8 u8;
+typedef BASIC__U16 u16;
+typedef BASIC__U32 u32;
+typedef BASIC__U64 u64;
+typedef BASIC__S8 s8;
+typedef BASIC__S16 s16;
+typedef BASIC__S32 s32;
+typedef BASIC__S64 s64;
 
 // pointers
-typedef void* ARIZONA__address;
-#define ARIZONA__define__null_address 0
-#define ARIZONA__define__null_flag 0
+typedef void* BASIC__Address;
+#define BASIC__Define__NullAddress 0
+#define BASIC__Define__NullFlag 0
 
 // general
-typedef ARIZONA__u8 ARIZONA__character;
-typedef ARIZONA__u64 ARIZONA__file_index;
-typedef ARIZONA__u64 ARIZONA__line_number;
-typedef ARIZONA__u64 ARIZONA__character_index;
-typedef ARIZONA__u64 ARIZONA__tab_count;
-typedef ARIZONA__u64 ARIZONA__length;
-typedef ARIZONA__u64 ARIZONA__bit_count;
-typedef ARIZONA__u64 ARIZONA__byte_count;
-typedef ARIZONA__u64 ARIZONA__digit_count;
-#define ARIZONA__define__bits_in_byte 8
-#define ARIZONA__define__zero_length 0
+typedef BASIC__U8 BASIC__Character;
+typedef BASIC__U64 BASIC__FileIndex;
+typedef BASIC__U64 BASIC__LineNumber;
+typedef BASIC__U64 BASIC__CharacterIndex;
+typedef BASIC__U64 BASIC__TabCount;
+typedef BASIC__U64 BASIC__Length;
+typedef BASIC__U64 BASIC__BitCount;
+typedef BASIC__U64 BASIC__ByteCount;
+typedef BASIC__U64 BASIC__DigitCount;
+#define BASIC__Define__BitsInByte 8
+#define BASIC__Define__ZeroLength 0
 
 // boolean type
-typedef enum ARIZONA__bt {
-	ARIZONA__bt__false = 0,
-	ARIZONA__bt__true = 1,
-	ARIZONA__bt__COUNT = 2,
-} ARIZONA__bt;
+typedef enum BASIC__BT {
+	BASIC__BT__False = 0,
+	BASIC__BT__True = 1,
+	BASIC__BT__COUNT = 2,
+} BASIC__BT;
 
 // file index
-#define ARIZONA__define__null_file_index_ID -1
+#define BASIC__Define__NullFileIndexID -1
 
 /* Allocation */
 // return memory to OS
-void ARIZONA__close__allocation(ARIZONA__address start, ARIZONA__address end) {
+void BASIC__Close__Allocation(BASIC__Address start, BASIC__Address end) {
 	// do useless operation to quiet compiler
 	end = end;
 
@@ -69,29 +69,29 @@ void ARIZONA__close__allocation(ARIZONA__address start, ARIZONA__address end) {
 }
 
 // ask OS for memory
-ARIZONA__address ARIZONA__open__allocation(ARIZONA__length length) {
+BASIC__Address BASIC__Open__Allocation(BASIC__Length length) {
 	// return allocation
-	return (ARIZONA__address)malloc(length);
+	return (BASIC__Address)malloc(length);
 }
 
 /* Buffer */
 // buffer
-typedef struct ARIZONA__buffer {
-	ARIZONA__address start;
-	ARIZONA__address end;
-} ARIZONA__buffer;
+typedef struct BASIC__Buffer {
+	BASIC__Address start;
+	BASIC__Address end;
+} BASIC__Buffer;
 
 // close buffer
-void ARIZONA__close__buffer(ARIZONA__buffer buffer) {
+void BASIC__Close__Buffer(BASIC__Buffer buffer) {
 	// close allocation
-	ARIZONA__close__allocation(buffer.start, buffer.end);
+	BASIC__Close__Allocation(buffer.start, buffer.end);
 
 	return;
 }
 
 // create buffer to have specific exact contents
-ARIZONA__buffer ARIZONA__create__buffer(ARIZONA__address start, ARIZONA__address end) {
-	ARIZONA__buffer output;
+BASIC__Buffer BASIC__Create__Buffer(BASIC__Address start, BASIC__Address end) {
+	BASIC__Buffer output;
 
 	// setup output
 	output.start = start;
@@ -101,133 +101,133 @@ ARIZONA__buffer ARIZONA__create__buffer(ARIZONA__address start, ARIZONA__address
 }
 
 // create buffer in it's standard null setup
-ARIZONA__buffer ARIZONA__create_null__buffer() {
+BASIC__Buffer BASIC__CreateNull__Buffer() {
 	// return standard null buffer
-	return ARIZONA__create__buffer(ARIZONA__define__null_address, ARIZONA__define__null_address);
+	return BASIC__Create__Buffer(BASIC__Define__NullAddress, BASIC__Define__NullAddress);
 }
 
 // calculate buffer length
-ARIZONA__length ARIZONA__calculate__buffer_length(ARIZONA__buffer buffer) {
-    return (ARIZONA__length)((u8*)buffer.end - (u8*)buffer.start) + 1;
+BASIC__Length BASIC__Calculate__BufferLength(BASIC__Buffer buffer) {
+    return (BASIC__Length)((u8*)buffer.end - (u8*)buffer.start) + 1;
 }
 
 // check to see if the pointers in the buffers are equal
-ARIZONA__bt ARIZONA__calculate__buffer_addresses_equal(ARIZONA__buffer a, ARIZONA__buffer b) {
-    return (ARIZONA__bt)((a.start == b.start) && (a.end == b.end));
+BASIC__BT BASIC__Calculate__BufferAddressesEqual(BASIC__Buffer a, BASIC__Buffer b) {
+    return (BASIC__BT)((a.start == b.start) && (a.end == b.end));
 }
 
 // check to see if the contents in the buffers are identical
-ARIZONA__bt ARIZONA__calculate__buffer_contents_equal(ARIZONA__buffer a, ARIZONA__buffer b) {
+BASIC__BT BASIC__Calculate__BufferContentsEqual(BASIC__Buffer a, BASIC__Buffer b) {
     // check if names are same length
-    if (ARIZONA__calculate__buffer_length(a) != ARIZONA__calculate__buffer_length(b)) {
+    if (BASIC__Calculate__BufferLength(a) != BASIC__Calculate__BufferLength(b)) {
         // not same length so not identical
-        return ARIZONA__bt__false;
+        return BASIC__BT__False;
     }
 
     // get pointers
-    ARIZONA__address a_current = a.start;
-    ARIZONA__address b_current = b.start;
+    BASIC__Address a_current = a.start;
+    BASIC__Address b_current = b.start;
 
     // check each character
     while (a_current <= a.end) {
         // check character
-        if (*(ARIZONA__character*)a_current != *(ARIZONA__character*)b_current) {
+        if (*(BASIC__Character*)a_current != *(BASIC__Character*)b_current) {
             // character not identical, string not identical
-            return ARIZONA__bt__false;
+            return BASIC__BT__False;
         }
 
         // next characters
-        a_current += sizeof(ARIZONA__character);
-        b_current += sizeof(ARIZONA__character);
+        a_current += sizeof(BASIC__Character);
+        b_current += sizeof(BASIC__Character);
     }
 
     // no issues found, buffers are identical
-    return ARIZONA__bt__true;
+    return BASIC__BT__True;
 }
 
-ARIZONA__bt ARIZONA__calculate__buffer_starts_with_buffer(ARIZONA__buffer searching_in, ARIZONA__buffer searching_for) {
+BASIC__BT BASIC__Calculate__BufferStartsWithBuffer(BASIC__Buffer searching_in, BASIC__Buffer searching_for) {
     // ensure search is larger than the buffer
-    if (ARIZONA__calculate__buffer_length(searching_in) < ARIZONA__calculate__buffer_length(searching_for)) {
+    if (BASIC__Calculate__BufferLength(searching_in) < BASIC__Calculate__BufferLength(searching_for)) {
         // not bigger or equal, thus impossible to contain
-        return ARIZONA__bt__false;
+        return BASIC__BT__False;
     }
 
-    return ARIZONA__calculate__buffer_contents_equal(searching_for, ARIZONA__create__buffer(searching_in.start, searching_in.start + ARIZONA__calculate__buffer_length(searching_for) - 1));
+    return BASIC__Calculate__BufferContentsEqual(searching_for, BASIC__Create__Buffer(searching_in.start, searching_in.start + BASIC__Calculate__BufferLength(searching_for) - 1));
 }
 
 // calculate buffer contains range
-ARIZONA__bt ARIZONA__calculate__buffer_range_in_buffer_range_inclusive(ARIZONA__buffer outside, ARIZONA__buffer inside) {
+BASIC__BT BASIC__Calculate__BufferRangeInBufferRangeInclusive(BASIC__Buffer outside, BASIC__Buffer inside) {
     // return calculation
-    return (ARIZONA__bt)((outside.start <= inside.start) && (outside.end >= inside.end));
+    return (BASIC__BT)((outside.start <= inside.start) && (outside.end >= inside.end));
 }
 
 // check to see if it is an empty buffer
-ARIZONA__bt ARIZONA__check__empty_buffer(ARIZONA__buffer buffer) {
+BASIC__BT BASIC__Check__EmptyBuffer(BASIC__Buffer buffer) {
     // return calculation
-    return (ARIZONA__bt)(buffer.start == ARIZONA__define__null_address);
+    return (BASIC__BT)(buffer.start == BASIC__Define__NullAddress);
 }
 
 // open buffer
-ARIZONA__buffer ARIZONA__open__buffer(ARIZONA__length length) {
-	ARIZONA__buffer output;
+BASIC__Buffer BASIC__Open__Buffer(BASIC__Length length) {
+	BASIC__Buffer output;
 
 	// attempt allocation
-	output.start = ARIZONA__open__allocation(length);
+	output.start = BASIC__Open__Allocation(length);
 
 	// set end of buffer according to allocation success
-	if (output.start != ARIZONA__define__null_address) {
-		output.end = (ARIZONA__address)((((ARIZONA__u64)output.start) + length) - 1);
+	if (output.start != BASIC__Define__NullAddress) {
+		output.end = (BASIC__Address)((((BASIC__U64)output.start) + length) - 1);
 	} else {
-		output.end = ARIZONA__define__null_address;
+		output.end = BASIC__Define__NullAddress;
 	}
 
 	return output;
 }
 
 // check if buffers are the same size
-ARIZONA__bt ARIZONA__calculate__are_buffers_same_size(ARIZONA__buffer a, ARIZONA__buffer b) {
+BASIC__BT BASIC__Calculate__AreBuffersSameSize(BASIC__Buffer a, BASIC__Buffer b) {
     // return calculation
-    return (ARIZONA__bt)((a.end - a.start) == (b.end - b.start));
+    return (BASIC__BT)((a.end - a.start) == (b.end - b.start));
 }
 
 // copy buffer
-void ARIZONA__copy__buffer(ARIZONA__buffer source, ARIZONA__buffer destination, ARIZONA__bt* error) {
+void BASIC__Copy__Buffer(BASIC__Buffer source, BASIC__Buffer destination, BASIC__BT* error) {
     // check for invalid buffer
-    if (ARIZONA__calculate__are_buffers_same_size(source, destination) == ARIZONA__bt__true && source.start <= source.end && destination.start <= destination.end) {
+    if (BASIC__Calculate__AreBuffersSameSize(source, destination) == BASIC__BT__True && source.start <= source.end && destination.start <= destination.end) {
         // copy buffer
-        for (ARIZONA__length byte_index = 0; byte_index < (ARIZONA__length)(destination.end - destination.start) + 1; byte_index++) {
+        for (BASIC__Length byte_index = 0; byte_index < (BASIC__Length)(destination.end - destination.start) + 1; byte_index++) {
             // copy byte
-            ((ARIZONA__u8*)destination.start)[byte_index] = ((ARIZONA__u8*)source.start)[byte_index];
+            ((BASIC__U8*)destination.start)[byte_index] = ((BASIC__U8*)source.start)[byte_index];
         }
     } else {
         // set error
-        *error = ARIZONA__bt__true;
+        *error = BASIC__BT__True;
     }
 
     return;
 }
 
 // copy buffer backwards
-void ARIZONA__copy__buffer__backwards(ARIZONA__buffer source, ARIZONA__buffer destination, ARIZONA__bt* error) {
+void BASIC__Copy__Buffer__Backwards(BASIC__Buffer source, BASIC__Buffer destination, BASIC__BT* error) {
     // check for invalid buffer
-    if (ARIZONA__calculate__are_buffers_same_size(source, destination) == ARIZONA__bt__true && source.start <= source.end  && destination.start <= destination.end) {
+    if (BASIC__Calculate__AreBuffersSameSize(source, destination) == BASIC__BT__True && source.start <= source.end  && destination.start <= destination.end) {
         // copy buffer
-        for (ARIZONA__length byte_index = (ARIZONA__length)(destination.end - destination.start) + 1; byte_index > 0; byte_index--) {
+        for (BASIC__Length byte_index = (BASIC__Length)(destination.end - destination.start) + 1; byte_index > 0; byte_index--) {
             // copy byte
-            ((ARIZONA__u8*)destination.start)[byte_index - 1] = ((ARIZONA__u8*)source.start)[byte_index - 1];
+            ((BASIC__U8*)destination.start)[byte_index - 1] = ((BASIC__U8*)source.start)[byte_index - 1];
         }
     } else {
         // set error
-        *error = ARIZONA__bt__true;
+        *error = BASIC__BT__True;
     }
 
     return;
 }
 
 // create or open a buffer from a string literal (can either duplicate buffer or simply reference original) (can opt out of null termination)
-ARIZONA__buffer ARIZONA__open__buffer_from_string(u8* string, ARIZONA__bt duplicate, ARIZONA__bt null_terminate) {
-    ARIZONA__buffer output;
-    ARIZONA__length length;
+BASIC__Buffer BASIC__Open__BufferFromString(u8* string, BASIC__BT duplicate, BASIC__BT null_terminate) {
+    BASIC__Buffer output;
+    BASIC__Length length;
 
     // setup length
     length = 0;
@@ -238,25 +238,25 @@ ARIZONA__buffer ARIZONA__open__buffer_from_string(u8* string, ARIZONA__bt duplic
     }
 
     // optionally append null termination
-    if (null_terminate == ARIZONA__bt__true) {
+    if (null_terminate == BASIC__BT__True) {
         length++;
     }
 
     // reference or duplicate
-    if (duplicate == ARIZONA__bt__true) {
+    if (duplicate == BASIC__BT__True) {
         // attempt allocation
-        output = ARIZONA__open__buffer(length);
+        output = BASIC__Open__Buffer(length);
 
         // check for null allocation
-        if (output.start == ARIZONA__define__null_address) {
+        if (output.start == BASIC__Define__NullAddress) {
             // return empty buffer
             return output;
         }
 
         // copy buffer byte by byte
-        for (ARIZONA__length byte_index = 0; byte_index < length; byte_index++) {
+        for (BASIC__Length byte_index = 0; byte_index < length; byte_index++) {
             // copy byte
-            ((ARIZONA__u8*)output.start)[byte_index] = string[byte_index];
+            ((BASIC__U8*)output.start)[byte_index] = string[byte_index];
         }
     } else {
         // setup duplicate output
@@ -268,16 +268,16 @@ ARIZONA__buffer ARIZONA__open__buffer_from_string(u8* string, ARIZONA__bt duplic
 }
 
 // read buffer
-ARIZONA__u64 ARIZONA__read__buffer(ARIZONA__address source, ARIZONA__length byte_amount) {
-	ARIZONA__u64 output;
+BASIC__U64 BASIC__Read__Buffer(BASIC__Address source, BASIC__Length byte_amount) {
+	BASIC__U64 output;
 
 	// setup output
 	output = 0;
 
 	// read buffer
-	for (ARIZONA__u64 byte_index = 0; byte_index < byte_amount; byte_index += 1) {
+	for (BASIC__U64 byte_index = 0; byte_index < byte_amount; byte_index += 1) {
 		// get byte
-		((ARIZONA__u8*)&output)[byte_index] = ((ARIZONA__u8*)source)[byte_index];
+		((BASIC__U8*)&output)[byte_index] = ((BASIC__U8*)source)[byte_index];
 	}
 
 	// return output
@@ -285,44 +285,44 @@ ARIZONA__u64 ARIZONA__read__buffer(ARIZONA__address source, ARIZONA__length byte
 }
 
 // write buffer
-void ARIZONA__write__buffer(ARIZONA__u64 source, ARIZONA__length byte_amount, ARIZONA__address destination) {
+void BASIC__Write__Buffer(BASIC__U64 source, BASIC__Length byte_amount, BASIC__Address destination) {
 	// write data to buffer
-	for (ARIZONA__length byte_index = 0; byte_index < byte_amount; byte_index += 1) {
+	for (BASIC__Length byte_index = 0; byte_index < byte_amount; byte_index += 1) {
 		// write byte
-		((ARIZONA__u8*)destination)[byte_index] = ((ARIZONA__u8*)&source)[byte_index];
+		((BASIC__U8*)destination)[byte_index] = ((BASIC__U8*)&source)[byte_index];
 	}
 	
 	return;
 }
 
 // append null termination
-ARIZONA__buffer ARIZONA__add__null_termination_to_file_path(ARIZONA__buffer file_path, ARIZONA__bt* error_occured) {
-    ARIZONA__buffer output;
+BASIC__Buffer BASIC__Add__NullTerminationToFilePath(BASIC__Buffer file_path, BASIC__BT* error_occured) {
+    BASIC__Buffer output;
 
     // allocate buffer
-    output = ARIZONA__open__buffer(ARIZONA__calculate__buffer_length(file_path) + 1);
+    output = BASIC__Open__Buffer(BASIC__Calculate__BufferLength(file_path) + 1);
 
     // copy buffer
-    ARIZONA__copy__buffer(file_path, ARIZONA__create__buffer(output.start, output.end - 1), error_occured);
+    BASIC__Copy__Buffer(file_path, BASIC__Create__Buffer(output.start, output.end - 1), error_occured);
 
     // append null termination
-    *((ARIZONA__character*)output.end) = 0;
+    *((BASIC__Character*)output.end) = 0;
 
     return output;
 }
 
 // create buffer from file
-ARIZONA__buffer ARIZONA__move__file_to_buffer(ARIZONA__buffer file_path) {
-	ARIZONA__buffer output;
+BASIC__Buffer BASIC__Move__FileToBuffer(BASIC__Buffer file_path) {
+	BASIC__Buffer output;
 	FILE* file_handle;
-	ARIZONA__u64 file_size;
-    ARIZONA__buffer null_terminated_file_path = file_path;
-    ARIZONA__bt error_occured = ARIZONA__bt__false;
+	BASIC__U64 file_size;
+    BASIC__Buffer null_terminated_file_path = file_path;
+    BASIC__BT error_occured = BASIC__BT__False;
 
     // check for null termination
-    if (*(ARIZONA__character*)file_path.end != 0) {
+    if (*(BASIC__Character*)file_path.end != 0) {
         // setup null termination
-        null_terminated_file_path = ARIZONA__add__null_termination_to_file_path(file_path, &error_occured);
+        null_terminated_file_path = BASIC__Add__NullTerminationToFilePath(file_path, &error_occured);
     }
 
 	// open file
@@ -331,7 +331,7 @@ ARIZONA__buffer ARIZONA__move__file_to_buffer(ARIZONA__buffer file_path) {
 	// check if the file opened
 	if (file_handle == 0) {
 		// if not, return empty buffer
-		output = ARIZONA__create_null__buffer();
+		output = BASIC__CreateNull__Buffer();
 
         goto quit_no_file_handle;
 	}
@@ -342,10 +342,10 @@ ARIZONA__buffer ARIZONA__move__file_to_buffer(ARIZONA__buffer file_path) {
 	fseek(file_handle, 0, SEEK_SET);
 
 	// allocate buffer
-	output = ARIZONA__open__buffer(file_size);
+	output = BASIC__Open__Buffer(file_size);
 
 	// check if buffer allocated
-	if (output.start == ARIZONA__define__null_address) {
+	if (output.start == BASIC__Define__NullAddress) {
 		// exit
         goto quit;
 	}
@@ -363,8 +363,8 @@ ARIZONA__buffer ARIZONA__move__file_to_buffer(ARIZONA__buffer file_path) {
     quit_no_file_handle:
 
     // close null file path if necessary
-    if (*(ARIZONA__character*)file_path.end != 0) {
-        ARIZONA__close__buffer(null_terminated_file_path);
+    if (*(BASIC__Character*)file_path.end != 0) {
+        BASIC__Close__Buffer(null_terminated_file_path);
     }
 
 	// return buffer
@@ -372,18 +372,18 @@ ARIZONA__buffer ARIZONA__move__file_to_buffer(ARIZONA__buffer file_path) {
 }
 
 // create file from buffer
-void ARIZONA__move__buffer_to_file(ARIZONA__bt* error, ARIZONA__buffer file_path, ARIZONA__buffer data) {
+void BASIC__Move__BufferToFile(BASIC__BT* error, BASIC__Buffer file_path, BASIC__Buffer data) {
 	FILE* file_handle;
-    ARIZONA__buffer null_terminated_file_path = file_path;
+    BASIC__Buffer null_terminated_file_path = file_path;
 
     // check for null termination
-    if (*(ARIZONA__character*)file_path.end != 0) {
+    if (*(BASIC__Character*)file_path.end != 0) {
         // setup null termination
-        null_terminated_file_path = ARIZONA__add__null_termination_to_file_path(file_path, error);
+        null_terminated_file_path = BASIC__Add__NullTerminationToFilePath(file_path, error);
     }
 
     // setup error to no error to start
-    *error = ARIZONA__bt__false;
+    *error = BASIC__BT__False;
 
 	// open file
 	file_handle = fopen((const char*)null_terminated_file_path.start, "w+b");
@@ -391,13 +391,13 @@ void ARIZONA__move__buffer_to_file(ARIZONA__bt* error, ARIZONA__buffer file_path
 	// check if the file opened
 	if (file_handle == 0) {
 		// if not, return error
-        *error = ARIZONA__bt__true;
+        *error = BASIC__BT__True;
 
 		goto quit;
 	}
 
 	// write buffer to file
-	fwrite(data.start, ARIZONA__calculate__buffer_length(data), 1, file_handle);
+	fwrite(data.start, BASIC__Calculate__BufferLength(data), 1, file_handle);
 
 	// close file handle
 	fclose(file_handle);
@@ -406,8 +406,8 @@ void ARIZONA__move__buffer_to_file(ARIZONA__bt* error, ARIZONA__buffer file_path
     quit:
 
     // close null file path if necessary
-    if (*(ARIZONA__character*)file_path.end != 0) {
-        ARIZONA__close__buffer(null_terminated_file_path);
+    if (*(BASIC__Character*)file_path.end != 0) {
+        BASIC__Close__Buffer(null_terminated_file_path);
     }
 
 	// return
@@ -415,32 +415,32 @@ void ARIZONA__move__buffer_to_file(ARIZONA__bt* error, ARIZONA__buffer file_path
 }
 
 // delete a file
-void ARIZONA__delete__file(ARIZONA__bt* error, ARIZONA__buffer file_path) {
-    ARIZONA__buffer null_terminated_file_path = file_path;
+void BASIC__Delete__File(BASIC__BT* error, BASIC__Buffer file_path) {
+    BASIC__Buffer null_terminated_file_path = file_path;
 
     // check for null termination
-    if (*(ARIZONA__character*)file_path.end != 0) {
+    if (*(BASIC__Character*)file_path.end != 0) {
         // setup null termination
-        null_terminated_file_path = ARIZONA__add__null_termination_to_file_path(file_path, error);
+        null_terminated_file_path = BASIC__Add__NullTerminationToFilePath(file_path, error);
     }
 
     // free file
     remove(null_terminated_file_path.start);
 
     // close null file path if necessary
-    if (*(ARIZONA__character*)file_path.end != 0) {
-        ARIZONA__close__buffer(null_terminated_file_path);
+    if (*(BASIC__Character*)file_path.end != 0) {
+        BASIC__Close__Buffer(null_terminated_file_path);
     }
 
     return;
 }
 
 // print buffer
-void ARIZONA__print__buffer(ARIZONA__buffer buffer) {
+void BASIC__Print__Buffer(BASIC__Buffer buffer) {
     // print character by character
-    for (ARIZONA__address character = buffer.start; character <= buffer.end; character += sizeof(ARIZONA__character)) {
+    for (BASIC__Address character = buffer.start; character <= buffer.end; character += sizeof(BASIC__Character)) {
         // print character
-        putchar(*(ARIZONA__character*)character);
+        putchar(*(BASIC__Character*)character);
     }
 
     return;
@@ -448,19 +448,19 @@ void ARIZONA__print__buffer(ARIZONA__buffer buffer) {
 
 /* List */
 // list types
-typedef ARIZONA__u64 ARIZONA__list_filled_index;
-typedef ARIZONA__u64 ARIZONA__list_increase;
+typedef BASIC__U64 BASIC__ListFilledIndex;
+typedef BASIC__U64 BASIC__ListIncrease;
 
 // list object
-typedef struct ARIZONA__list {
-    ARIZONA__buffer buffer;
-    ARIZONA__list_filled_index filled_index;
-    ARIZONA__list_increase increase;
-} ARIZONA__list;
+typedef struct BASIC__List {
+    BASIC__Buffer buffer;
+    BASIC__ListFilledIndex filled_index;
+    BASIC__ListIncrease increase;
+} BASIC__List;
 
 // create a list
-ARIZONA__list ARIZONA__create__list(ARIZONA__buffer buffer, ARIZONA__list_filled_index filled_index, ARIZONA__list_increase increase) {
-    ARIZONA__list output;
+BASIC__List BASIC__Create__List(BASIC__Buffer buffer, BASIC__ListFilledIndex filled_index, BASIC__ListIncrease increase) {
+    BASIC__List output;
 
     // setup output
     output.buffer = buffer;
@@ -471,30 +471,30 @@ ARIZONA__list ARIZONA__create__list(ARIZONA__buffer buffer, ARIZONA__list_filled
 }
 
 // create a null list
-ARIZONA__list ARIZONA__create_null__list() {
+BASIC__List BASIC__CreateNull__List() {
     // return empty list
-    return ARIZONA__create__list(ARIZONA__create_null__buffer(), 0, 0);
+    return BASIC__Create__List(BASIC__CreateNull__Buffer(), 0, 0);
 }
 
 // open a list
-ARIZONA__list ARIZONA__open__list(ARIZONA__list_increase increase, ARIZONA__bt* error_occured) {
-    ARIZONA__list output;
-    ARIZONA__buffer allocation;
+BASIC__List BASIC__Open__List(BASIC__ListIncrease increase, BASIC__BT* error_occured) {
+    BASIC__List output;
+    BASIC__Buffer allocation;
 
     // allocate list
-    allocation = ARIZONA__open__buffer(increase);
+    allocation = BASIC__Open__Buffer(increase);
 
     // check list validity
-    if (allocation.start == ARIZONA__define__null_address) {
+    if (allocation.start == BASIC__Define__NullAddress) {
         // set error
-        *error_occured = ARIZONA__bt__true;
+        *error_occured = BASIC__BT__True;
 
         // return empty
-        return ARIZONA__create_null__list();
+        return BASIC__CreateNull__List();
     // list is valid
     } else {
         // set error to false
-        *error_occured = ARIZONA__bt__false;
+        *error_occured = BASIC__BT__False;
     }
 
     // setup output
@@ -506,41 +506,41 @@ ARIZONA__list ARIZONA__open__list(ARIZONA__list_increase increase, ARIZONA__bt* 
 }
 
 // destroy a list
-void ARIZONA__close__list(ARIZONA__list list) {
+void BASIC__Close__List(BASIC__List list) {
     // free buffer
-    ARIZONA__close__buffer(ARIZONA__create__buffer(list.buffer.start, list.buffer.end));
+    BASIC__Close__Buffer(BASIC__Create__Buffer(list.buffer.start, list.buffer.end));
 
     return;
 }
 
 // expand a list
-void ARIZONA__list__expand(ARIZONA__list* list, ARIZONA__bt* error_occured) {
-    ARIZONA__list_filled_index new_size;
-    ARIZONA__buffer new_allocation;
+void BASIC__List__Expand(BASIC__List* list, BASIC__BT* error_occured) {
+    BASIC__ListFilledIndex new_size;
+    BASIC__Buffer new_allocation;
 
     // calculate new buffer size
-    new_size = ((ARIZONA__u64)(*list).buffer.end - (ARIZONA__u64)(*list).buffer.start + 1) + (*list).increase;
+    new_size = ((BASIC__U64)(*list).buffer.end - (BASIC__U64)(*list).buffer.start + 1) + (*list).increase;
 
     // request new memory
-    new_allocation = ARIZONA__open__buffer(new_size);
+    new_allocation = BASIC__Open__Buffer(new_size);
 
     // check for failure
-    if (new_allocation.start == ARIZONA__define__null_address) {
+    if (new_allocation.start == BASIC__Define__NullAddress) {
         // set error
-        *error_occured = ARIZONA__bt__true;
+        *error_occured = BASIC__BT__True;
 
         // return unmodified list
         return;
     }
 
     // copy old data to new list
-    for (ARIZONA__list_filled_index i = 0; i < (*list).filled_index; i++) {
+    for (BASIC__ListFilledIndex i = 0; i < (*list).filled_index; i++) {
         // copy one byte
-        ((ARIZONA__u8*)new_allocation.start)[i] = ((ARIZONA__u8*)(*list).buffer.start)[i];
+        ((BASIC__U8*)new_allocation.start)[i] = ((BASIC__U8*)(*list).buffer.start)[i];
     }
 
     // free old buffer
-    ARIZONA__close__buffer((*list).buffer);
+    BASIC__Close__Buffer((*list).buffer);
 
     // setup new list allocation
     (*list).buffer = new_allocation;
@@ -549,14 +549,14 @@ void ARIZONA__list__expand(ARIZONA__list* list, ARIZONA__bt* error_occured) {
 }
 
 // request space for the list
-void ARIZONA__list__request__space(ARIZONA__list* list, ARIZONA__byte_count byte_count, ARIZONA__bt* error_occured) {
+void BASIC__List__Request__Space(BASIC__List* list, BASIC__ByteCount byte_count, BASIC__BT* error_occured) {
     // expand the list until there is enough space
-    while (((ARIZONA__u64)(*list).buffer.end - (ARIZONA__u64)(*list).buffer.start + 1) < ((*list).filled_index + byte_count)) {
+    while (((BASIC__U64)(*list).buffer.end - (BASIC__U64)(*list).buffer.start + 1) < ((*list).filled_index + byte_count)) {
         // expand the list
-        ARIZONA__list__expand(list, error_occured);
+        BASIC__List__Expand(list, error_occured);
 
         // check for error
-        if (*error_occured == ARIZONA__bt__true) {
+        if (*error_occured == BASIC__BT__True) {
             // return last modified list
             return;
         }
@@ -566,53 +566,50 @@ void ARIZONA__list__request__space(ARIZONA__list* list, ARIZONA__byte_count byte
 }
 
 // add index to address
-ARIZONA__address ARIZONA__calculate__address_from_buffer_index(ARIZONA__address start, ARIZONA__list_filled_index index) {
+BASIC__Address BASIC__Calculate__AddressFromBufferIndex(BASIC__Address start, BASIC__ListFilledIndex index) {
     return start + index;
 }
 
 // calculate the tip of the list
-ARIZONA__address ARIZONA__calculate__list_current_address(ARIZONA__list* list) {
-    return ARIZONA__calculate__address_from_buffer_index((*list).buffer.start, (*list).filled_index);
+BASIC__Address BASIC__Calculate__ListCurrentAddress(BASIC__List* list) {
+    return BASIC__Calculate__AddressFromBufferIndex((*list).buffer.start, (*list).filled_index);
 }
 
 // calculate the current buffer
-ARIZONA__buffer ARIZONA__calculate__list_current_buffer(ARIZONA__list* list) {
-    return ARIZONA__create__buffer(((*list).buffer.start), ARIZONA__calculate__list_current_address(list) - 1);
+BASIC__Buffer BASIC__Calculate__ListCurrentBuffer(BASIC__List* list) {
+    return BASIC__Create__Buffer(((*list).buffer.start), BASIC__Calculate__ListCurrentAddress(list) - 1);
 }
 
-// macro to create custom appender
-
-
 // add a buffer to a list
-void ARIZONA__list__append__buffer(ARIZONA__list* list, ARIZONA__buffer buffer, ARIZONA__bt* memory_error_occured) {
+void BASIC__List__Append__Buffer(BASIC__List* list, BASIC__Buffer buffer, BASIC__BT* memory_error_occured) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(ARIZONA__buffer), memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(BASIC__Buffer), memory_error_occured);
 
     // append data
-    (*(ARIZONA__buffer*)ARIZONA__calculate__list_current_address(list)) = buffer;
+    (*(BASIC__Buffer*)BASIC__Calculate__ListCurrentAddress(list)) = buffer;
 
     // increase fill
-    (*list).filled_index += sizeof(ARIZONA__buffer);
+    (*list).filled_index += sizeof(BASIC__Buffer);
 
     return;
 }
 
 // add a buffer's data to a list
-void ARIZONA__list__append__buffer_data(ARIZONA__list* list, ARIZONA__buffer buffer, ARIZONA__bt* memory_error_occured) {
-    ARIZONA__length buffer_length;
-    ARIZONA__address buffer_old_end;
+void BASIC__List__Append__BufferData(BASIC__List* list, BASIC__Buffer buffer, BASIC__BT* memory_error_occured) {
+    BASIC__Length buffer_length;
+    BASIC__Address buffer_old_end;
 
     // calculate buffer length
-    buffer_length = ARIZONA__calculate__buffer_length(buffer);
+    buffer_length = BASIC__Calculate__BufferLength(buffer);
 
     // request space
-    ARIZONA__list__request__space(list, buffer_length, memory_error_occured);
+    BASIC__List__Request__Space(list, buffer_length, memory_error_occured);
 
     // calculate old buffer end
     buffer_old_end = (*list).buffer.start + (*list).filled_index - 1;
 
     // append data
-    ARIZONA__copy__buffer(buffer, ARIZONA__create__buffer(buffer_old_end + 1, buffer_old_end + 1 + buffer_length - 1), memory_error_occured);
+    BASIC__Copy__Buffer(buffer, BASIC__Create__Buffer(buffer_old_end + 1, buffer_old_end + 1 + buffer_length - 1), memory_error_occured);
 
     // increase fill
     (*list).filled_index += buffer_length;
@@ -621,34 +618,34 @@ void ARIZONA__list__append__buffer_data(ARIZONA__list* list, ARIZONA__buffer buf
 }
 
 // add a list to a list
-void ARIZONA__list__append__list(ARIZONA__list* list, ARIZONA__list data, ARIZONA__bt* memory_error_occured) {
+void BASIC__List__Append__List(BASIC__List* list, BASIC__List data, BASIC__BT* memory_error_occured) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(ARIZONA__list), memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(BASIC__List), memory_error_occured);
 
     // append data
-    (*(ARIZONA__list*)ARIZONA__calculate__list_current_address(list)) = data;
+    (*(BASIC__List*)BASIC__Calculate__ListCurrentAddress(list)) = data;
 
     // increase fill
-    (*list).filled_index += sizeof(ARIZONA__list);
+    (*list).filled_index += sizeof(BASIC__List);
 
     return;
 }
 
 // remove a slice of data from a list
-void ARIZONA__list__erase__space(ARIZONA__list* list, ARIZONA__list_filled_index range_start_index, ARIZONA__list_filled_index range_end_index) {
-    ARIZONA__buffer old_right;
-    ARIZONA__buffer new_right;
-    ARIZONA__bt error;
+void BASIC__List__Erase__Space(BASIC__List* list, BASIC__ListFilledIndex range_start_index, BASIC__ListFilledIndex range_end_index) {
+    BASIC__Buffer old_right;
+    BASIC__Buffer new_right;
+    BASIC__BT error;
 
     // get new right buffer
-    old_right = ARIZONA__create__buffer(ARIZONA__calculate__address_from_buffer_index((*list).buffer.start, range_end_index), ARIZONA__calculate__list_current_address(list));
-    new_right = ARIZONA__create__buffer(old_right.start - (range_end_index - range_start_index + 1), old_right.end - (range_end_index - range_start_index + 1));
+    old_right = BASIC__Create__Buffer(BASIC__Calculate__AddressFromBufferIndex((*list).buffer.start, range_end_index), BASIC__Calculate__ListCurrentAddress(list));
+    new_right = BASIC__Create__Buffer(old_right.start - (range_end_index - range_start_index + 1), old_right.end - (range_end_index - range_start_index + 1));
 
     // move data from left to right filling in the gap
-    ARIZONA__copy__buffer(old_right, new_right, &error);
+    BASIC__Copy__Buffer(old_right, new_right, &error);
 
     // should not happen but handled anyways
-    if (error == ARIZONA__bt__true) {
+    if (error == BASIC__BT__True) {
         // tell user
         printf("Internal Error: Buffer could not erase data.\n");
     // buffer was clipped, change filled index
@@ -661,45 +658,45 @@ void ARIZONA__list__erase__space(ARIZONA__list* list, ARIZONA__list_filled_index
 }
 
 // check if two lists are filled up to the same amount
-ARIZONA__bt ARIZONA__calculate__lists_have_same_fill_size(ARIZONA__list* a, ARIZONA__list* b) {
-    return (ARIZONA__bt)((*a).filled_index == (*b).filled_index);
+BASIC__BT BASIC__Calculate__ListsHaveSameFillSize(BASIC__List* a, BASIC__List* b) {
+    return (BASIC__BT)((*a).filled_index == (*b).filled_index);
 }
 
 // take a list and make a standalone buffer
-ARIZONA__buffer ARIZONA__list__open_buffer_from_list(ARIZONA__list* list, ARIZONA__bt* memory_error_occured) {
-    ARIZONA__buffer output;
+BASIC__Buffer BASIC__List__OpenBufferFromList(BASIC__List* list, BASIC__BT* memory_error_occured) {
+    BASIC__Buffer output;
 
     // allocate output
-    output = ARIZONA__open__buffer((*list).filled_index);
+    output = BASIC__Open__Buffer((*list).filled_index);
 
     // if buffer did not open
-    if (ARIZONA__check__empty_buffer(output) == ARIZONA__bt__true) {
+    if (BASIC__Check__EmptyBuffer(output) == BASIC__BT__True) {
         // set error
-        *memory_error_occured = ARIZONA__bt__true;
+        *memory_error_occured = BASIC__BT__True;
     // if buffer opened
     } else {
         // copy data from list to buffer
-        ARIZONA__copy__buffer(ARIZONA__calculate__list_current_buffer(list), output, memory_error_occured);
+        BASIC__Copy__Buffer(BASIC__Calculate__ListCurrentBuffer(list), output, memory_error_occured);
     }
 
     return output;
 }
 
 // check if a list is uninitialized
-ARIZONA__bt ARIZONA__check__empty_list(ARIZONA__list list) {
-    return ARIZONA__check__empty_buffer(list.buffer);
+BASIC__BT BASIC__Check__EmptyList(BASIC__List list) {
+    return BASIC__Check__EmptyBuffer(list.buffer);
 }
 
 /* Counted List */
 // structure
-typedef struct ARIZONA__counted_list {
-    ARIZONA__list list;
-    ARIZONA__length count;
-} ARIZONA__counted_list;
+typedef struct BASIC__CountedList {
+    BASIC__List list;
+    BASIC__Length count;
+} BASIC__CountedList;
 
 // create structure
-ARIZONA__counted_list ARIZONA__create__counted_list(ARIZONA__list list, ARIZONA__length count) {
-    ARIZONA__counted_list output;
+BASIC__CountedList BASIC__Create__CountedList(BASIC__List list, BASIC__Length count) {
+    BASIC__CountedList output;
 
     // setup output
     output.list = list;
@@ -709,51 +706,51 @@ ARIZONA__counted_list ARIZONA__create__counted_list(ARIZONA__list list, ARIZONA_
 }
 
 // create null structure
-ARIZONA__counted_list ARIZONA__create_null__counted_list() {
+BASIC__CountedList BASIC__CreateNull__CountedList() {
     // return empty
-    return ARIZONA__create__counted_list(ARIZONA__create_null__list(), ARIZONA__define__zero_length);
+    return BASIC__Create__CountedList(BASIC__CreateNull__List(), BASIC__Define__ZeroLength);
 }
 
 // close counted list
-void ARIZONA__close__counted_list(ARIZONA__counted_list counted_list) {
+void BASIC__Close__CountedList(BASIC__CountedList counted_list) {
     // close internals
-    ARIZONA__close__list(counted_list.list);
+    BASIC__Close__List(counted_list.list);
 
     return;
 }
 
 // open counted list
-ARIZONA__counted_list ARIZONA__open__counted_list(ARIZONA__list_increase increase, ARIZONA__bt* error_occured) {
-    return ARIZONA__create__counted_list(ARIZONA__open__list(increase, error_occured), 0);
+BASIC__CountedList BASIC__Open__CountedList(BASIC__ListIncrease increase, BASIC__BT* error_occured) {
+    return BASIC__Create__CountedList(BASIC__Open__List(increase, error_occured), 0);
 }
 
 /* Current */
 // define
-typedef ARIZONA__buffer ARIZONA__current;
+typedef BASIC__Buffer BASIC__Current;
 
 // check if a current buffer is still valid
-ARIZONA__bt ARIZONA__check__current_within_range(ARIZONA__current current) {
+BASIC__BT BASIC__Check__CurrentWithinRange(BASIC__Current current) {
     return (current.start <= current.end);
 }
 
 // calculate a current buffer from a list // NOTE: buffer cannot be null or calculation fails!
-ARIZONA__current ARIZONA__calculate__current_from_list_filled_index(ARIZONA__list* list) {
-    return ARIZONA__create__buffer((*list).buffer.start, (*list).buffer.start + (*list).filled_index - 1);
+BASIC__Current BASIC__Calculate__CurrentFromListFilledIndex(BASIC__List* list) {
+    return BASIC__Create__Buffer((*list).buffer.start, (*list).buffer.start + (*list).filled_index - 1);
 }
 
 // check for a character at a current
-ARIZONA__bt ARIZONA__check__character_range_at_current(ARIZONA__current current, ARIZONA__character range_start, ARIZONA__character range_end) {
-    return ((*(ARIZONA__character*)current.start) >= range_start) && ((*(ARIZONA__character*)current.start) <= range_end);
+BASIC__BT BASIC__Check__CharacterRangeAtCurrent(BASIC__Current current, BASIC__Character range_start, BASIC__Character range_end) {
+    return ((*(BASIC__Character*)current.start) >= range_start) && ((*(BASIC__Character*)current.start) <= range_end);
 }
 
 // calculate the amounnt of items in one list (assumes all items are same size!)
-ARIZONA__list_filled_index ARIZONA__calculate__list_content_count(ARIZONA__list list, size_t item_size) {
+BASIC__ListFilledIndex BASIC__Calculate__ListContentCount(BASIC__List list, size_t item_size) {
     return list.filled_index / item_size;
 }
 
 /* Essentials */
-ARIZONA__u64 ARIZONA__calculate__exponent(ARIZONA__u64 base, ARIZONA__u64 exponent) {
-    ARIZONA__u64 output = 1;
+BASIC__U64 BASIC__Calculate__Exponent(BASIC__U64 base, BASIC__U64 exponent) {
+    BASIC__U64 output = 1;
 
     // if zero
     if (exponent == 0) {
@@ -773,7 +770,7 @@ ARIZONA__u64 ARIZONA__calculate__exponent(ARIZONA__u64 base, ARIZONA__u64 expone
 }
 
 // print tabs
-void ARIZONA__print__tabs(ARIZONA__tab_count tab_count) {
+void BASIC__Print__Tabs(BASIC__TabCount tab_count) {
     // print tabs
     while (tab_count > 0) {
         // print tab
@@ -787,7 +784,7 @@ void ARIZONA__print__tabs(ARIZONA__tab_count tab_count) {
 }
 
 // calculate character count for binary number to decimal string
-ARIZONA__digit_count ARIZONA__calculate__digit_count(ARIZONA__u64 base, ARIZONA__u64 value) {
+BASIC__DigitCount BASIC__Calculate__DigitCount(BASIC__U64 base, BASIC__U64 value) {
     // check for zero value
     if (value == 0) {
         return 1;
@@ -800,7 +797,7 @@ ARIZONA__digit_count ARIZONA__calculate__digit_count(ARIZONA__u64 base, ARIZONA_
 
     // calculate count
     // setup count
-    ARIZONA__digit_count count = 0;
+    BASIC__DigitCount count = 0;
 
     // loop through bases
     while (value > 0) {
@@ -815,19 +812,19 @@ ARIZONA__digit_count ARIZONA__calculate__digit_count(ARIZONA__u64 base, ARIZONA_
 }
 
 // convert an integer into a base numbered number
-ARIZONA__buffer ARIZONA__cast__integer_to_unsigned_text_value(ARIZONA__u64 value, ARIZONA__u64 base, ARIZONA__buffer digits, ARIZONA__bt direction /* false is lower to higher, true is higher to lower */) {
+BASIC__Buffer BASIC__Cast__IntegerToUnsignedTextValue(BASIC__U64 value, BASIC__U64 base, BASIC__Buffer digits, BASIC__BT direction /* false is lower to higher, true is higher to lower */) {
     // calculate digit count
-    ARIZONA__digit_count digit_count = ARIZONA__calculate__digit_count(base, value);
+    BASIC__DigitCount digit_count = BASIC__Calculate__DigitCount(base, value);
 
     // allocate string
-    ARIZONA__buffer output = ARIZONA__open__buffer(digit_count);
+    BASIC__Buffer output = BASIC__Open__Buffer(digit_count);
 
     // if lower to higher
-    if (direction == ARIZONA__bt__false) {
+    if (direction == BASIC__BT__False) {
         // for each character
-        for (ARIZONA__digit_count digit_index = 0; digit_index < digit_count; digit_index++) {
+        for (BASIC__DigitCount digit_index = 0; digit_index < digit_count; digit_index++) {
             // calculate & write digit
-            ((ARIZONA__u8*)output.start)[digit_index] = (value % base) + (*(ARIZONA__u8*)digits.start);
+            ((BASIC__U8*)output.start)[digit_index] = (value % base) + (*(BASIC__U8*)digits.start);
 
             // next digit
             value /= base;
@@ -835,11 +832,11 @@ ARIZONA__buffer ARIZONA__cast__integer_to_unsigned_text_value(ARIZONA__u64 value
     }
 
     // if higher to lower
-    if (direction == ARIZONA__bt__true) {
+    if (direction == BASIC__BT__True) {
         // for each character
-        for (ARIZONA__digit_count digit_index = digit_count; digit_index > 0; digit_index--) {
+        for (BASIC__DigitCount digit_index = digit_count; digit_index > 0; digit_index--) {
             // calculate & write digit
-            ((ARIZONA__u8*)output.start)[digit_index - 1] = (value % base) + (*(ARIZONA__u8*)digits.start);
+            ((BASIC__U8*)output.start)[digit_index - 1] = (value % base) + (*(BASIC__U8*)digits.start);
 
             // next digit
             value /= base;
@@ -850,8 +847,8 @@ ARIZONA__buffer ARIZONA__cast__integer_to_unsigned_text_value(ARIZONA__u64 value
 }
 
 // cast integer to unsigned base 10 integer
-ARIZONA__buffer ARIZONA__cast__integer_to_unsigned_base_10(ARIZONA__u64 value) {
-    return ARIZONA__cast__integer_to_unsigned_text_value(value, 10, ARIZONA__open__buffer_from_string((u8*)"0123456789", ARIZONA__bt__false, ARIZONA__bt__false), ARIZONA__bt__true);
+BASIC__Buffer BASIC__Cast__IntegerToUnsignedBase10(BASIC__U64 value) {
+    return BASIC__Cast__IntegerToUnsignedTextValue(value, 10, BASIC__Open__BufferFromString((u8*)"0123456789", BASIC__BT__False, BASIC__BT__False), BASIC__BT__True);
 }
 
 #endif

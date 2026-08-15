@@ -22,8 +22,8 @@
 
 /* Turn C Files Into Buffers */
 // bufferify any file
-ARIZONA__buffer STANDARD__bufferify__any_file(unsigned char* buffer, unsigned int length) {
-    return ARIZONA__create__buffer(buffer, ARIZONA__calculate__address_from_buffer_index(buffer, length - 1));
+BASIC__Buffer STANDARD__bufferify__any_file(unsigned char* buffer, unsigned int length) {
+    return BASIC__Create__Buffer(buffer, BASIC__Calculate__AddressFromBufferIndex(buffer, length - 1));
 }
 
 #endif

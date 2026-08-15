@@ -12,8 +12,8 @@
 /* Compilation Unit */
 // one compiled object across multiple stages
 typedef struct COMPILER__compilation_unit {
-    ARIZONA__buffer user_codes;
-    ARIZONA__list standard_files;
+    BASIC__Buffer user_codes;
+    BASIC__List standard_files;
     COMPILER__lexlings lexlings;
     COMPILER__parsling_program parslings;
     COMPILER__accountling_program accountlings;
@@ -23,9 +23,9 @@ typedef struct COMPILER__compilation_unit {
 // close a compilation unit
 void COMPILER__close__compilation_unit(COMPILER__compilation_unit unit, COMPILER__error* error) {
     // check for standard include files
-    if (ARIZONA__check__empty_list(unit.standard_files) == ARIZONA__bt__false) {
+    if (BASIC__Check__EmptyList(unit.standard_files) == BASIC__BT__False) {
         // close list
-        ARIZONA__close__list(unit.standard_files);
+        BASIC__Close__List(unit.standard_files);
     }
 
     // close lexling buffer
@@ -48,17 +48,17 @@ void COMPILER__close__compilation_unit(COMPILER__compilation_unit unit, COMPILER
 
 /* Generate Debug */
 // append a string
-void COMPILER__generate__debug_information__string(ARIZONA__list* json, char* string_data, COMPILER__error* error) {
+void COMPILER__generate__debug_information__string(BASIC__List* json, char* string_data, COMPILER__error* error) {
     // append string
-    ARIZONA__list__append__buffer_data(json, ARIZONA__open__buffer_from_string((u8*)string_data, ARIZONA__bt__false, ARIZONA__bt__false), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)string_data, BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
 
     return;
 }
 
 // append tab depth
-void COMPILER__generate__debug_information__tabs(ARIZONA__list* json, ARIZONA__tab_count tab_depth, COMPILER__error* error) {
+void COMPILER__generate__debug_information__tabs(BASIC__List* json, BASIC__TabCount tab_depth, COMPILER__error* error) {
     // append tabs
-    for (ARIZONA__tab_count index = 0; index < tab_depth; index++) {
+    for (BASIC__TabCount index = 0; index < tab_depth; index++) {
         // append tab
         COMPILER__generate__debug_information__string(json, "\t", error);
         if (COMPILER__check__error_occured(error)) {
@@ -70,7 +70,7 @@ void COMPILER__generate__debug_information__tabs(ARIZONA__list* json, ARIZONA__t
 }
 
 // write string to list
-void COMPILER__generate__debug_information__buffer_as_string(ARIZONA__list* json, ARIZONA__buffer string_data, COMPILER__error* error) {
+void COMPILER__generate__debug_information__buffer_as_string(BASIC__List* json, BASIC__Buffer string_data, COMPILER__error* error) {
     // append starting quote
     COMPILER__generate__debug_information__string(json, "\"", error);
     if (COMPILER__check__error_occured(error)) {
@@ -78,7 +78,7 @@ void COMPILER__generate__debug_information__buffer_as_string(ARIZONA__list* json
     }
 
     // append string data quote
-    ARIZONA__list__append__buffer_data(json, string_data, &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, string_data, &(*error).memory_error_occured);
     if (COMPILER__check__error_occured(error)) {
         return;
     }
@@ -90,21 +90,21 @@ void COMPILER__generate__debug_information__buffer_as_string(ARIZONA__list* json
 }
 
 // write a value as an integer to a list
-void COMPILER__generate__debug_information__integer_literal(ARIZONA__list* json, ARIZONA__u64 value, COMPILER__error* error) {
+void COMPILER__generate__debug_information__integer_literal(BASIC__List* json, BASIC__U64 value, COMPILER__error* error) {
     // generate the integer
-    ARIZONA__buffer string_value = ARIZONA__cast__integer_to_unsigned_base_10(value);
+    BASIC__Buffer string_value = BASIC__Cast__IntegerToUnsignedBase10(value);
 
     // write value
-    ARIZONA__list__append__buffer_data(json, string_value, &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, string_value, &(*error).memory_error_occured);
 
     // deallocate string
-    ARIZONA__close__buffer(string_value);
+    BASIC__Close__Buffer(string_value);
 
     return;
 }
 
 // generate and write variable header to list
-void COMPILER__generate__debug_information__json_variable_header(ARIZONA__list* json, ARIZONA__buffer variable_name, COMPILER__error* error) {
+void COMPILER__generate__debug_information__json_variable_header(BASIC__List* json, BASIC__Buffer variable_name, COMPILER__error* error) {
     // print string
     COMPILER__generate__debug_information__buffer_as_string(json, variable_name, error);
     if (COMPILER__check__error_occured(error)) {
@@ -118,9 +118,9 @@ void COMPILER__generate__debug_information__json_variable_header(ARIZONA__list* 
 }
 
 // generate an integer value with a variable header
-void COMPILER__generate__debug_information__integer_variable(ARIZONA__list* json, const char* variable_name, ARIZONA__u64 value, COMPILER__error* error) {
+void COMPILER__generate__debug_information__integer_variable(BASIC__List* json, const char* variable_name, BASIC__U64 value, COMPILER__error* error) {
     // append header
-    COMPILER__generate__debug_information__json_variable_header(json, ARIZONA__open__buffer_from_string((u8*)variable_name, ARIZONA__bt__false, ARIZONA__bt__false), error);
+    COMPILER__generate__debug_information__json_variable_header(json, BASIC__Open__BufferFromString((u8*)variable_name, BASIC__BT__False, BASIC__BT__False), error);
     if (COMPILER__check__error_occured(error)) {
         return;
     }
@@ -132,7 +132,7 @@ void COMPILER__generate__debug_information__integer_variable(ARIZONA__list* json
 }
 
 // generate one lexling's debug information
-void COMPILER__generate__debug_information__lexling(ARIZONA__list* json, COMPILER__lexling lexling, ARIZONA__bt is_last, ARIZONA__tab_count tabs, COMPILER__error* error) {
+void COMPILER__generate__debug_information__lexling(BASIC__List* json, COMPILER__lexling lexling, BASIC__BT is_last, BASIC__TabCount tabs, COMPILER__error* error) {
     // print tabs
     COMPILER__generate__debug_information__tabs(json, tabs, error);
     if (COMPILER__check__error_occured(error)) {
@@ -141,39 +141,39 @@ void COMPILER__generate__debug_information__lexling(ARIZONA__list* json, COMPILE
 
     // print lexling
     // print opener
-    ARIZONA__list__append__buffer_data(json, ARIZONA__open__buffer_from_string((u8*)"{ ", ARIZONA__bt__false, ARIZONA__bt__false), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)"{ ", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     if (COMPILER__check__error_occured(error)) {
         return;
     }
 
     // setup separator
-    ARIZONA__buffer separator = ARIZONA__open__buffer_from_string((u8*)", ", ARIZONA__bt__false, ARIZONA__bt__false);
+    BASIC__Buffer separator = BASIC__Open__BufferFromString((u8*)", ", BASIC__BT__False, BASIC__BT__False);
 
     // print values & separators
-    COMPILER__generate__debug_information__integer_variable(json, "type", (ARIZONA__u64)lexling.type, error);
-    ARIZONA__list__append__buffer_data(json, separator, &(*error).memory_error_occured);
-    COMPILER__generate__debug_information__integer_variable(json, "value.start", (ARIZONA__u64)lexling.value.start, error);
-    ARIZONA__list__append__buffer_data(json, separator, &(*error).memory_error_occured);
-    COMPILER__generate__debug_information__integer_variable(json, "value.end", (ARIZONA__u64)lexling.value.end, error);
-    ARIZONA__list__append__buffer_data(json, separator, &(*error).memory_error_occured);
-    COMPILER__generate__debug_information__integer_variable(json, "location.file_index", (ARIZONA__u64)lexling.location.file_index, error);
-    ARIZONA__list__append__buffer_data(json, separator, &(*error).memory_error_occured);
-    COMPILER__generate__debug_information__integer_variable(json, "location.line_number", (ARIZONA__u64)lexling.location.line_number, error);
-    ARIZONA__list__append__buffer_data(json, separator, &(*error).memory_error_occured);
-    COMPILER__generate__debug_information__integer_variable(json, "location.character_index", (ARIZONA__u64)lexling.location.character_index, error);
+    COMPILER__generate__debug_information__integer_variable(json, "type", (BASIC__U64)lexling.type, error);
+    BASIC__List__Append__BufferData(json, separator, &(*error).memory_error_occured);
+    COMPILER__generate__debug_information__integer_variable(json, "value.start", (BASIC__U64)lexling.value.start, error);
+    BASIC__List__Append__BufferData(json, separator, &(*error).memory_error_occured);
+    COMPILER__generate__debug_information__integer_variable(json, "value.end", (BASIC__U64)lexling.value.end, error);
+    BASIC__List__Append__BufferData(json, separator, &(*error).memory_error_occured);
+    COMPILER__generate__debug_information__integer_variable(json, "location.file_index", (BASIC__U64)lexling.location.file_index, error);
+    BASIC__List__Append__BufferData(json, separator, &(*error).memory_error_occured);
+    COMPILER__generate__debug_information__integer_variable(json, "location.line_number", (BASIC__U64)lexling.location.line_number, error);
+    BASIC__List__Append__BufferData(json, separator, &(*error).memory_error_occured);
+    COMPILER__generate__debug_information__integer_variable(json, "location.character_index", (BASIC__U64)lexling.location.character_index, error);
 
     // print close
-    if (is_last == ARIZONA__bt__false) {
-        ARIZONA__list__append__buffer_data(json, ARIZONA__open__buffer_from_string((u8*)" },\n", ARIZONA__bt__false, ARIZONA__bt__false), &(*error).memory_error_occured);
+    if (is_last == BASIC__BT__False) {
+        BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)" },\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     } else {
-        ARIZONA__list__append__buffer_data(json, ARIZONA__open__buffer_from_string((u8*)" }\n", ARIZONA__bt__false, ARIZONA__bt__false), &(*error).memory_error_occured);
+        BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)" }\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     }
 
     return;
 }
 
 // generate all lexlings information
-void COMPILER__generate__debug_information__lexlings(ARIZONA__list* json, COMPILER__lexlings lexlings, ARIZONA__tab_count tabs, COMPILER__error* error) {
+void COMPILER__generate__debug_information__lexlings(BASIC__List* json, COMPILER__lexlings lexlings, BASIC__TabCount tabs, COMPILER__error* error) {
     // print header tabs
     COMPILER__generate__debug_information__tabs(json, tabs, error);
     if (COMPILER__check__error_occured(error)) {
@@ -181,13 +181,13 @@ void COMPILER__generate__debug_information__lexlings(ARIZONA__list* json, COMPIL
     }
 
     // print lexlings name
-    COMPILER__generate__debug_information__buffer_as_string(json, ARIZONA__open__buffer_from_string((u8*)"lexlings", ARIZONA__bt__false, ARIZONA__bt__false), error);
+    COMPILER__generate__debug_information__buffer_as_string(json, BASIC__Open__BufferFromString((u8*)"lexlings", BASIC__BT__False, BASIC__BT__False), error);
     if (COMPILER__check__error_occured(error)) {
         return;
     }
 
     // print value setting
-    ARIZONA__list__append__buffer_data(json, ARIZONA__open__buffer_from_string((u8*)": [\n", ARIZONA__bt__false, ARIZONA__bt__false), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)": [\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     if (COMPILER__check__error_occured(error)) {
         return;
     }
@@ -209,7 +209,7 @@ void COMPILER__generate__debug_information__lexlings(ARIZONA__list* json, COMPIL
     }
 
     // print end
-    ARIZONA__list__append__buffer_data(json, ARIZONA__open__buffer_from_string((u8*)"]\n", ARIZONA__bt__false, ARIZONA__bt__false), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)"]\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     if (COMPILER__check__error_occured(error)) {
         return;
     }
@@ -218,16 +218,16 @@ void COMPILER__generate__debug_information__lexlings(ARIZONA__list* json, COMPIL
 }
 
 // serialize debug information to json
-ARIZONA__buffer COMPILER__generate__debug_information(COMPILER__compilation_unit unit, ARIZONA__tab_count tabs, COMPILER__error* error) {
+BASIC__Buffer COMPILER__generate__debug_information(COMPILER__compilation_unit unit, BASIC__TabCount tabs, COMPILER__error* error) {
     // setup list
-    ARIZONA__list json_data = COMPILER__open__list_with_error(sizeof(ARIZONA__character) * 65536, error);
-    ARIZONA__list* json = &json_data;
+    BASIC__List json_data = COMPILER__open__list_with_error(sizeof(BASIC__Character) * 65536, error);
+    BASIC__List* json = &json_data;
     if (COMPILER__check__error_occured(error)) {
-        return ARIZONA__create_null__buffer();
+        return BASIC__CreateNull__Buffer();
     }
 
     // setup master opening bracket
-    ARIZONA__list__append__buffer_data(json, ARIZONA__open__buffer_from_string((u8*)"{\n", ARIZONA__bt__false, ARIZONA__bt__false), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)"{\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     if (COMPILER__check__error_occured(error)) {
         goto bufferify;
     }
@@ -236,19 +236,19 @@ ARIZONA__buffer COMPILER__generate__debug_information(COMPILER__compilation_unit
     COMPILER__generate__debug_information__lexlings(json, unit.lexlings, tabs + 1, error);
 
     // setup master closing bracket
-    ARIZONA__list__append__buffer_data(json, ARIZONA__open__buffer_from_string((u8*)"}\n", ARIZONA__bt__false, ARIZONA__bt__false), &(*error).memory_error_occured);
+    BASIC__List__Append__BufferData(json, BASIC__Open__BufferFromString((u8*)"}\n", BASIC__BT__False, BASIC__BT__False), &(*error).memory_error_occured);
     if (COMPILER__check__error_occured(error)) {
         goto bufferify;
     }
 
     // turn list into new buffer and return
     bufferify: json = json;
-    ARIZONA__buffer json_buffer_temp = ARIZONA__calculate__list_current_buffer(json);
-    ARIZONA__buffer output = ARIZONA__open__buffer(ARIZONA__calculate__buffer_length(json_buffer_temp));
-    ARIZONA__copy__buffer(json_buffer_temp, output, &(*error).memory_error_occured);
+    BASIC__Buffer json_buffer_temp = BASIC__Calculate__ListCurrentBuffer(json);
+    BASIC__Buffer output = BASIC__Open__Buffer(BASIC__Calculate__BufferLength(json_buffer_temp));
+    BASIC__Copy__Buffer(json_buffer_temp, output, &(*error).memory_error_occured);
 
     // deallocate old list
-    ARIZONA__close__list(json_data);
+    BASIC__Close__List(json_data);
 
     // return buffer
     return output;
@@ -256,14 +256,14 @@ ARIZONA__buffer COMPILER__generate__debug_information(COMPILER__compilation_unit
 
 /* Compile */
 // compile a program
-void COMPILER__compile__files(ARIZONA__buffer user_codes, ARIZONA__bt include_standard_files, ARIZONA__bt generate_kickstarter, ARIZONA__bt print_debug, ARIZONA__bt generate_debug, ARIZONA__buffer* final_program, ARIZONA__buffer* debug_information, COMPILER__error* error) {
+void COMPILER__compile__files(BASIC__Buffer user_codes, BASIC__BT include_standard_files, BASIC__BT generate_kickstarter, BASIC__BT print_debug, BASIC__BT generate_debug, BASIC__Buffer* final_program, BASIC__Buffer* debug_information, COMPILER__error* error) {
     COMPILER__compilation_unit compilation_unit;
 
     // setup blank error
     *error = COMPILER__create_null__error();
 
     // check for empty buffer
-    if (ARIZONA__check__empty_buffer(user_codes)) {
+    if (BASIC__Check__EmptyBuffer(user_codes)) {
         // set error
         *error = COMPILER__open__error("Compilation Error: No source files were passed.", COMPILER__create_null__character_location());
 
@@ -275,36 +275,36 @@ void COMPILER__compile__files(ARIZONA__buffer user_codes, ARIZONA__bt include_st
     compilation_unit.stages_completed = COMPILER__pst__invalid;
 
     // setup preincluded files buffer
-    ARIZONA__buffer standard_files = ARIZONA__create_null__buffer();
+    BASIC__Buffer standard_files = BASIC__CreateNull__Buffer();
 
     // setup standard files
-    if (include_standard_files == ARIZONA__bt__true) {
+    if (include_standard_files == BASIC__BT__True) {
         // create list
-        compilation_unit.standard_files = ARIZONA__open__list(sizeof(ARIZONA__buffer) * 16, &(*error).memory_error_occured);
+        compilation_unit.standard_files = BASIC__Open__List(sizeof(BASIC__Buffer) * 16, &(*error).memory_error_occured);
         if (COMPILER__check__error_occured(error)) {
             goto quit;
         }
 
         // append files
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_print_df, __Source_Arizona_Standard_print_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_cast_df, __Source_Arizona_Standard_cast_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_buffer_df, __Source_Arizona_Standard_buffer_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_current_df, __Source_Arizona_Standard_current_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_list_df, __Source_Arizona_Standard_list_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_context_df, __Source_Arizona_Standard_context_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_check_df, __Source_Arizona_Standard_check_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_error_df, __Source_Arizona_Standard_error_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_json_df, __Source_Arizona_Standard_json_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_time_df, __Source_Arizona_Standard_time_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_anvil_df, __Source_Arizona_Standard_anvil_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_compile_df, __Source_Arizona_Standard_compile_df_len), &(*error).memory_error_occured);
-        ARIZONA__list__append__buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_just_run_df, __Source_Arizona_Standard_just_run_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_print_df, __Source_Arizona_Standard_print_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_cast_df, __Source_Arizona_Standard_cast_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_buffer_df, __Source_Arizona_Standard_buffer_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_current_df, __Source_Arizona_Standard_current_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_list_df, __Source_Arizona_Standard_list_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_context_df, __Source_Arizona_Standard_context_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_check_df, __Source_Arizona_Standard_check_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_error_df, __Source_Arizona_Standard_error_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_json_df, __Source_Arizona_Standard_json_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_time_df, __Source_Arizona_Standard_time_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_anvil_df, __Source_Arizona_Standard_anvil_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_compile_df, __Source_Arizona_Standard_compile_df_len), &(*error).memory_error_occured);
+        BASIC__List__Append__Buffer(&compilation_unit.standard_files, STANDARD__bufferify__any_file(__Source_Arizona_Standard_just_run_df, __Source_Arizona_Standard_just_run_df_len), &(*error).memory_error_occured);
 
         // create content buffer
-        standard_files = ARIZONA__calculate__list_current_buffer(&compilation_unit.standard_files);
+        standard_files = BASIC__Calculate__ListCurrentBuffer(&compilation_unit.standard_files);
     // standard files are not included
     } else {
-        compilation_unit.standard_files = ARIZONA__create_null__list();
+        compilation_unit.standard_files = BASIC__CreateNull__List();
     }
 
     // print compilation message
@@ -374,18 +374,18 @@ void COMPILER__compile__files(ARIZONA__buffer user_codes, ARIZONA__bt include_st
         // if error occured with json serialization, return failure buffer
         if (COMPILER__check__error_occured(&json_generation_error)) {
             // check for allocated buffer
-            if (ARIZONA__check__empty_buffer(*debug_information) == ARIZONA__bt__false) {
+            if (BASIC__Check__EmptyBuffer(*debug_information) == BASIC__BT__False) {
                 // close buffer
-                ARIZONA__close__buffer(*debug_information);
+                BASIC__Close__Buffer(*debug_information);
             }
 
             // setup dummy string
-            *debug_information = ARIZONA__open__buffer_from_string((u8*)"\"message\": \"Debug information failed to serialize. Oops...\"", ARIZONA__bt__true, ARIZONA__bt__false);
+            *debug_information = BASIC__Open__BufferFromString((u8*)"\"message\": \"Debug information failed to serialize. Oops...\"", BASIC__BT__True, BASIC__BT__False);
         }
     // otherwise, generate blank debug info
     } else {
         // setup no information
-        *debug_information = ARIZONA__create_null__buffer();
+        *debug_information = BASIC__CreateNull__Buffer();
     }
 
     // clean up

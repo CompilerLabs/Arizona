@@ -14,7 +14,7 @@ typedef enum DUST__pt {
 } DUST__pt;
 
 // offsets
-typedef ARIZONA__u64 DUST__offset;
+typedef BASIC__U64 DUST__offset;
 
 // invalid offset placeholder
 #define DUST__invalid_offset -1
@@ -22,13 +22,13 @@ typedef ARIZONA__u64 DUST__offset;
 // instruction creation container
 typedef struct DUST__workspace {
     DUST__pt pass;
-    ARIZONA__u64 current_program_offset;
-    ARIZONA__address write_to;
-    ARIZONA__buffer* program_buffer;
+    BASIC__U64 current_program_offset;
+    BASIC__Address write_to;
+    BASIC__Buffer* program_buffer;
 } DUST__workspace;
 
 // setup workspace
-DUST__workspace DUST__setup__workspace(ARIZONA__buffer* program_buffer_destination) {
+DUST__workspace DUST__setup__workspace(BASIC__Buffer* program_buffer_destination) {
     DUST__workspace output;
 
     // setup output
@@ -59,7 +59,7 @@ void DUST__setup__pass(DUST__workspace* workspace, DUST__pt pass) {
         break;
     case DUST__pt__write_program:
         // allocate program buffer
-        (*(*workspace).program_buffer) = ARIZONA__open__buffer((*workspace).current_program_offset);
+        (*(*workspace).program_buffer) = BASIC__Open__Buffer((*workspace).current_program_offset);
 
         // setup pass
         (*workspace).current_program_offset = 0;
@@ -75,12 +75,12 @@ void DUST__setup__pass(DUST__workspace* workspace, DUST__pt pass) {
 
 /* Appending */
 // add an offset to a list
-void DUST__append__offset(ARIZONA__list* list, DUST__offset offset, ARIZONA__bt* memory_error_occured) {
+void DUST__append__offset(BASIC__List* list, DUST__offset offset, BASIC__BT* memory_error_occured) {
     // request space
-    ARIZONA__list__request__space(list, sizeof(DUST__offset), memory_error_occured);
+    BASIC__List__Request__Space(list, sizeof(DUST__offset), memory_error_occured);
 
     // append data
-    (*(DUST__offset*)ARIZONA__calculate__list_current_address(list)) = offset;
+    (*(DUST__offset*)BASIC__Calculate__ListCurrentAddress(list)) = offset;
 
     // increase fill
     (*list).filled_index += sizeof(DUST__offset);
@@ -98,7 +98,7 @@ void DUST__write_next__instruction_ID(DUST__workspace* workspace, DUST__instruct
 
     // advance
     (*workspace).current_program_offset += sizeof(DUST__instruction_ID);
-    (*workspace).write_to = (ARIZONA__address)((u64)(*workspace).write_to + sizeof(DUST__instruction_ID));
+    (*workspace).write_to = (BASIC__Address)((u64)(*workspace).write_to + sizeof(DUST__instruction_ID));
 
     return;
 }
@@ -112,7 +112,7 @@ void DUST__write_next__flag_ID(DUST__workspace* workspace, DUST__flag_ID flag_ID
 
     // advance
     (*workspace).current_program_offset += sizeof(DUST__flag_ID);
-    (*workspace).write_to = (ARIZONA__address)((u64)(*workspace).write_to + sizeof(DUST__flag_ID));
+    (*workspace).write_to = (BASIC__Address)((u64)(*workspace).write_to + sizeof(DUST__flag_ID));
 
     return;
 }
@@ -126,7 +126,7 @@ void DUST__write_next__operation_ID(DUST__workspace* workspace, DUST__operation_
 
     // advance
     (*workspace).current_program_offset += sizeof(DUST__operation_ID);
-    (*workspace).write_to = (ARIZONA__address)((u64)(*workspace).write_to + sizeof(DUST__operation_ID));
+    (*workspace).write_to = (BASIC__Address)((u64)(*workspace).write_to + sizeof(DUST__operation_ID));
 
     return;
 }
@@ -140,7 +140,7 @@ void DUST__write_next__cell_ID(DUST__workspace* workspace, DUST__cell_ID cell_ID
 
     // advance
     (*workspace).current_program_offset += sizeof(DUST__cell_ID);
-    (*workspace).write_to = (ARIZONA__address)((u64)(*workspace).write_to + sizeof(DUST__cell_ID));
+    (*workspace).write_to = (BASIC__Address)((u64)(*workspace).write_to + sizeof(DUST__cell_ID));
 
     return;
 }
@@ -154,40 +154,40 @@ void DUST__write_next__cell(DUST__workspace* workspace, DUST__cell cell_value) {
 
     // advance
     (*workspace).current_program_offset += sizeof(DUST__cell);
-    (*workspace).write_to = (ARIZONA__address)((u64)(*workspace).write_to + sizeof(DUST__cell));
+    (*workspace).write_to = (BASIC__Address)((u64)(*workspace).write_to + sizeof(DUST__cell));
 
     return;
 }
 
 // write buffer
-void DUST__write_next__buffer(DUST__workspace* workspace, ARIZONA__buffer buffer) {
-    ARIZONA__length buffer_length;
+void DUST__write_next__buffer(DUST__workspace* workspace, BASIC__Buffer buffer) {
+    BASIC__Length buffer_length;
 
     // set buffer length
-    buffer_length = ARIZONA__calculate__buffer_length(buffer);
+    buffer_length = BASIC__Calculate__BufferLength(buffer);
 
     // write buffer
     if ((*workspace).pass == DUST__pt__write_program) {
         // write buffer length
-        ARIZONA__write__buffer(buffer_length, sizeof(ARIZONA__length), (*workspace).write_to);
+        BASIC__Write__Buffer(buffer_length, sizeof(BASIC__Length), (*workspace).write_to);
 
         // copy buffer
-        for (ARIZONA__length byte_index = 0; byte_index < buffer_length; byte_index++) {
+        for (BASIC__Length byte_index = 0; byte_index < buffer_length; byte_index++) {
             // copy character
-            ((ARIZONA__u8*)(*workspace).write_to)[byte_index + sizeof(ARIZONA__length)] = ((ARIZONA__u8*)buffer.start)[byte_index];
+            ((BASIC__U8*)(*workspace).write_to)[byte_index + sizeof(BASIC__Length)] = ((BASIC__U8*)buffer.start)[byte_index];
         }
     }
 
     // advance
-    (*workspace).current_program_offset += buffer_length + sizeof(ARIZONA__length);
-    (*workspace).write_to = (ARIZONA__address)((ARIZONA__u64)(*workspace).write_to + buffer_length + sizeof(ARIZONA__length));
+    (*workspace).current_program_offset += buffer_length + sizeof(BASIC__Length);
+    (*workspace).write_to = (BASIC__Address)((BASIC__U64)(*workspace).write_to + buffer_length + sizeof(BASIC__Length));
 
     return;
 }
 
 /* Write Instructions */
 // write buffer data
-void DUST__code__buffer(DUST__workspace* workspace, ARIZONA__buffer buffer) {
+void DUST__code__buffer(DUST__workspace* workspace, BASIC__Buffer buffer) {
     // write data
     DUST__write_next__buffer(workspace, buffer);
 
@@ -589,7 +589,7 @@ typedef u64 DUST__stack_size;
 
 /* Context IO */
 // pass input
-void DUST__set__input(DUST__context* context, ARIZONA__buffer input) {
+void DUST__set__input(DUST__context* context, BASIC__Buffer input) {
     // write data to cells
     (*context).cells[DUST__srt__input_buffer_start] = (DUST__cell)input.start;
     (*context).cells[DUST__srt__input_buffer_end] = (DUST__cell)input.end;
@@ -733,7 +733,7 @@ void DUST__code__start(DUST__workspace* workspace, DUST__stack_size stack_size, 
     DUST__code__write_cell(workspace, (DUST__cell)DUST__et__no_error, DUST__rt__error_code);
 
     // setup address catcher (default is enabled)
-    DUST__code__write_cell(workspace, (DUST__cell)ARIZONA__bt__true, DUST__rt__address_catch_toggle);
+    DUST__code__write_cell(workspace, (DUST__cell)BASIC__BT__True, DUST__rt__address_catch_toggle);
 
     // setup flag cells
     DUST__code__write_cell(workspace, (DUST__cell)1, DUST__rt__flags_0);
@@ -903,7 +903,7 @@ void DUST__code__retrieve_embedded_buffer(DUST__workspace* workspace, DUST__flag
     DUST__code__calculate_dynamically__offset_address(workspace, flag, program_offset, DUST__srt__temp__address);
 
     // get buffer length
-    DUST__code__write_cell(workspace, (DUST__cell)sizeof(ARIZONA__length), DUST__srt__temp__byte_count);
+    DUST__code__write_cell(workspace, (DUST__cell)sizeof(BASIC__Length), DUST__srt__temp__byte_count);
     DUST__code__address_to_cell(workspace, flag, DUST__srt__temp__address, DUST__srt__temp__byte_count, DUST__srt__temp__length);
 
     // calculate buffer data start
@@ -946,12 +946,12 @@ void DUST__code__calculate__addresses_for_cell_range_from_context(DUST__workspac
     DUST__code__debug__get_current_context(workspace, DUST__srt__temp__buffer_0__start, DUST__srt__temp__buffer_0__end);
 
     // setup starting address
-    DUST__code__write_cell(workspace, (DUST__cell)(ARIZONA__u64)range_start, DUST__srt__temp__cell_ID);
+    DUST__code__write_cell(workspace, (DUST__cell)(BASIC__U64)range_start, DUST__srt__temp__cell_ID);
     DUST__code__operate(workspace, flag, DUST__ot__integer_multiply, DUST__srt__constant__cell_byte_size, DUST__srt__temp__cell_ID, DUST__unused_cell_ID, DUST__srt__temp__length);
     DUST__code__operate(workspace, flag, DUST__ot__integer_add, DUST__srt__temp__buffer_0__start, DUST__srt__temp__length, DUST__unused_cell_ID, buffer_start);
 
     // setup end address
-    DUST__code__write_cell(workspace, (DUST__cell)(ARIZONA__u64)range_end + 1, DUST__srt__temp__cell_ID);
+    DUST__code__write_cell(workspace, (DUST__cell)(BASIC__U64)range_end + 1, DUST__srt__temp__cell_ID);
     DUST__code__operate(workspace, flag, DUST__ot__integer_multiply, DUST__srt__constant__cell_byte_size, DUST__srt__temp__cell_ID, DUST__unused_cell_ID, DUST__srt__temp__length);
     DUST__code__operate(workspace, flag, DUST__ot__integer_subtract, DUST__srt__temp__length, DUST__srt__constant__1, DUST__unused_cell_ID, DUST__srt__temp__length);
     DUST__code__operate(workspace, flag, DUST__ot__integer_add, DUST__srt__temp__buffer_0__start, DUST__srt__temp__length, DUST__unused_cell_ID, buffer_end);
@@ -960,11 +960,11 @@ void DUST__code__calculate__addresses_for_cell_range_from_context(DUST__workspac
 }
 
 // debug, print buffer inline
-void DUST__code__debug__print_buffer_inline(DUST__workspace* workspace, ARIZONA__buffer buffer) {
+void DUST__code__debug__print_buffer_inline(DUST__workspace* workspace, BASIC__Buffer buffer) {
     // print character by character
-    for (ARIZONA__u64 character = 0; character < ARIZONA__calculate__buffer_length(buffer); character++) {
+    for (BASIC__U64 character = 0; character < BASIC__Calculate__BufferLength(buffer); character++) {
         // write character to cell
-        DUST__code__write_cell(workspace, (DUST__cell)(ARIZONA__u64)(((ARIZONA__character*)buffer.start)[character]), DUST__srt__temp__write);
+        DUST__code__write_cell(workspace, (DUST__cell)(BASIC__U64)(((BASIC__Character*)buffer.start)[character]), DUST__srt__temp__write);
 
         // print character
         DUST__code__debug__putchar(workspace, DUST__srt__temp__write);
